@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Troque seu-email@gmail.com pelo seu e-mail Google (o mesmo do DONO_EMAIL no index.html).
+// E-mail da organizadora: o mesmo do DONO_EMAIL no index.html.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -8,7 +8,7 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.email_verified == true;
     }
     function dono() {
-      return logado() && request.auth.token.email.lower() == 'seu-email@gmail.com';
+      return logado() && request.auth.token.email.lower() == 'lulu.shine@hotmail.com';
     }
     function editor() {
       return dono() || (logado()
