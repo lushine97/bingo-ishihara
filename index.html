@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bingo de Natal</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+/* VOICE: warm Christmas party host, quick and clear at the prize table
+   IDEA: a decorated tree whose ornaments are the B-I-N-G-O balls
+   PICTURE: ornaments hanging over a snowy pine band; the working board below
+   COLOUR and TYPE: pine green, Christmas red and ornament gold on snow white; Mountains of Christmas title + Rubik
+   LAYOUT: candy-stripe top, pine header band, tab bar, one working column of cards */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1d15);--ink:light-dark(#14261d,#eef6f0);--mut:light-dark(#54685d,#a7c2b3);--line:light-dark(#dde8e1,#1f4434);--card:light-dark(#fff,#0f281e);--soft:light-dark(#f1f7f3,#133227);--blue:#0f5a3c;--bink:light-dark(#0f5a3c,#86d9ae);--yel:#e8b33a;--red:#c41e2e;--rink:light-dark(#b01a28,#ff8f97)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700;background:var(--soft);color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.pri{background:var(--blue);color:#fff}.red{background:var(--red);color:#fff}.ghost{background:transparent;border:1.5px solid var(--line)}
+.sm{min-height:36px;padding:0 12px;font-size:14px}
+input,select{min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);width:100%}
+label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--mut)}
+header{background:radial-gradient(circle at 12% 30%,rgba(255,255,255,.55) 0 1.6px,transparent 2.4px) 0 0/58px 58px,radial-gradient(circle at 60% 70%,rgba(255,255,255,.35) 0 1.2px,transparent 2px) 0 0/41px 41px,linear-gradient(#0c4a31,#0f5a3c);color:#fff;padding:34px max(5vw,16px) 0;position:relative;overflow:hidden}
+header::before{content:"";position:absolute;inset:0 0 auto;height:10px;background:repeating-linear-gradient(-45deg,#c41e2e 0 14px,#fff 14px 28px)}
+header .in{max-width:980px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+header h1{font:700 clamp(40px,7vw,62px)/1 'Mountains of Christmas',Rubik,serif;letter-spacing:.5px;text-shadow:0 3px 0 rgba(0,0,0,.25)}header p{margin:8px 0 0;color:#d4ecdf;max-width:46ch}
+.balls{width:clamp(200px,32vw,330px);height:auto;display:block}
+nav{max-width:980px;margin:22px auto 0;display:flex;gap:6px}
+nav button{border-radius:14px 14px 0 0;background:#1a6e4b;color:#d4ecdf;flex:1;min-height:52px;font-size:16px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{max-width:980px;margin:auto;padding:24px max(4vw,14px) 60px}
+section[hidden]{display:none}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.stat{border-top:5px solid var(--blue);background-image:none;background:var(--soft);border-radius:4px 4px 14px 14px;padding:12px 14px}
+.stat b{display:block;font-size:clamp(24px,4vw,34px);font-weight:800;white-space:nowrap}.stat small{color:var(--mut)}
+.stat.l{border-color:var(--yel)}.stat.c{border-color:var(--red)}
+form.add{display:grid;grid-template-columns:2fr 1.3fr 1fr;gap:12px;align-items:end}
+.tipo{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.radio{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:999px;padding:0 16px;min-height:44px;color:var(--ink);font-weight:700;cursor:pointer}
+.radio input{width:18px;min-height:0;accent-color:var(--blue)}
+.radio:has(input:checked){border-color:var(--blue);background:var(--soft)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:22px 0 10px}
+.tools input{flex:1 1 200px;width:auto}
+.chips button{min-height:40px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+ul{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.ph{width:60px;height:60px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:22px;background:var(--yel);color:#2a2000;overflow:hidden;padding:0;min-height:0;border:0}
+.ph.cheia{background:var(--red);color:#fff}.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{box-shadow:inset 0 0 0 4px var(--yel)}.ph.cheia{box-shadow:inset 0 0 0 4px var(--red)}
+.fotoRow{grid-column:1/-1;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.fotoRow img{width:72px;height:72px;border-radius:14px;object-fit:cover;background:var(--soft)}
+.up{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px dashed var(--blue);color:var(--bink);font-weight:700;cursor:pointer;font-size:16px}
+.up:focus-within{outline:3px solid var(--yel);outline-offset:2px}
+.up input{position:absolute;width:1px;height:1px;opacity:0}
+.chip img{width:24px;height:24px;border-radius:6px;object-fit:cover;vertical-align:middle;margin:-2px 6px 0 -4px}
+.pfotos{display:flex;gap:8px;flex-wrap:wrap}.pfotos button{padding:0;min-height:0;border-radius:14px;overflow:hidden;background:#fff}
+.pfotos img{width:min(150px,38vw);height:min(150px,38vw);object-fit:cover;display:block}
+.lbx{position:fixed;inset:0;background:rgba(5,8,30,.88);display:grid;place-items:center;z-index:10;padding:20px}
+.lbx img{max-width:100%;max-height:78vh;border-radius:16px;object-fit:contain}
+.lbx div{display:grid;gap:12px;justify-items:center;color:#fff;text-align:center;font-weight:700}
+.row small{display:block;color:var(--mut);font-size:14px}
+.ra{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pill.linha{background:var(--yel);color:#2a2000}.pill.cheia{background:var(--red);color:#fff}
+.empty{color:var(--mut);text-align:center;padding:30px 10px}
+.cfg{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+.hint{margin:12px 0 0;color:var(--mut);font-size:15px}
+.nota{margin:16px 0 0;background:var(--soft);border-left:5px solid var(--yel);border-radius:6px 14px 14px 6px;padding:12px 16px}
+.nota li{margin:3px 0}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:18px}
+.game{border:1.5px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
+.game h3{font-size:18px;padding:10px 14px;background:var(--soft);display:flex;justify-content:space-between;gap:8px}
+.game h3 span{font-weight:500;color:var(--mut);font-size:14px;white-space:nowrap}
+.slot{padding:10px 14px;border-top:1px solid var(--line)}
+.slot .lb{font-size:13px;font-weight:700;text-transform:none;display:flex;justify-content:space-between;color:var(--rink)}
+.slot.linha .lb{color:light-dark(#8a6400,var(--yel))}
+.kit{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.chip{min-height:36px;padding:0 12px;border-radius:10px;font-weight:500;font-size:14px;background:var(--soft);border:1.5px solid transparent;text-align:left}
+.chip[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}
+.chip em{font-style:normal;font-size:12px;opacity:.75;margin-left:4px}
+.vazio{color:var(--mut);font-size:14px;font-style:italic}
+.drop{margin-top:6px;width:100%;background:transparent;border:2px dashed var(--blue);color:var(--bink);min-height:38px;font-size:14px}
+.pool{margin-top:18px}
+.sel{position:sticky;bottom:12px;margin-top:14px;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.sel button{background:var(--bg);color:var(--ink)}
+.pnav{display:flex;align-items:center;justify-content:center;gap:18px}
+.pnav button{width:56px;height:56px;font-size:26px;padding:0}
+.pnav div{text-align:center}.pnav b{display:block;font-size:clamp(44px,9vw,64px);font-weight:800;line-height:1;color:var(--bink)}
+.pnav small{color:var(--mut)}
+.seg{display:flex;justify-content:center;gap:6px;margin:14px 0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.prizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.prize{border-radius:20px;padding:18px;background:linear-gradient(160deg,#f3c95a,#d9a12a);color:#2a1d00;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35);display:grid;gap:10px;align-content:start;min-height:200px}
+.prize.cheia{background:linear-gradient(160deg,#d8283a,#a3141f);color:#fff}
+.prize .tag{font-weight:700;font-size:14px}
+.rev{font-size:clamp(22px,4vw,30px);font-weight:800;line-height:1.15;min-height:2.3em;overflow-wrap:anywhere}
+.prize button{background:#fff;color:#151a3a}.prize input{background:rgba(255,255,255,.9);color:#151a3a;border-color:transparent}
+.prize .un{background:transparent;color:inherit;text-decoration:underline;padding:0;min-height:32px;justify-self:start;font-weight:500}
+.bingo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin-top:24px}
+.big{width:130px;height:130px;border-radius:50%;background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.75) 0 4%,transparent 11%),radial-gradient(circle at 40% 35%,#e23a48 0 50%,#8e1220 100%);color:#fff!important;display:grid;place-items:center;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.12)}
+.big small{display:block;font-size:16px}.big b{font-size:44px;font-weight:800;line-height:1}.big small{font-weight:700}
+.board{display:grid;grid-template-columns:28px repeat(15,minmax(0,1fr));gap:3px;font-size:12px}
+.board i{font-style:normal;text-align:center;font-weight:800;color:var(--bink)}
+.board span{aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:var(--soft);color:var(--mut)}
+.board span.on{background:var(--red);color:#fff;font-weight:700}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+h2{font-size:24px;margin:30px 0 10px}
+.hist td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;color:var(--mut);font-weight:500;padding:6px;font-size:14px}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;max-width:min(92vw,520px);z-index:20;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.banner{max-width:932px;margin:14px auto 0;width:calc(100% - 2*max(4vw,14px));padding:12px 16px;background:light-dark(#fff4d6,#3a2d08);color:var(--ink);border-left:5px solid var(--yel);border-radius:6px 14px 14px 6px;font-size:15px}
+@media(max-width:700px){form.add{grid-template-columns:1fr 1fr}form.add label:first-child{grid-column:1/-1}.cfg{grid-template-columns:1fr 1fr}.cfg button{grid-column:1/-1}.stats{grid-template-columns:1fr 1fr}.bingo{grid-template-columns:1fr;justify-items:center}.board{width:100%}}
+@media(max-width:600px){header .in{grid-template-columns:1fr}.balls{width:230px}.row{grid-template-columns:60px minmax(0,1fr)}.ra{grid-column:2;justify-content:flex-start}nav button{font-size:15px;padding:0 8px}.board{font-size:10px;gap:2px}}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.92);opacity:.4}}}
+table{font-size:13px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}.stack td:empty{display:none}}
+.conta{display:grid;gap:16px;margin-bottom:18px}
+.cfg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+.meter{display:grid;gap:6px}
+.meter .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700}
+.meter .top span{font-weight:500;color:var(--mut);font-size:14px}
+.bar{height:16px;border-radius:999px;background:var(--soft);overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--yel)}
+.meter.c .bar i{background:var(--red)}
+.bar b{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--ink);border-radius:2px}
+.ok{color:var(--bink)}.falta{color:var(--rink)}
+.sug{background:var(--soft);border-radius:14px;padding:14px 16px}
+.sug h3{font-size:17px;margin-bottom:6px}
+.sug ul{list-style:disc;padding-left:20px;margin:6px 0 12px}.sug li{margin:3px 0}
+.chk{width:22px;height:22px;min-height:0;accent-color:var(--blue);margin:0}
+.row{grid-template-columns:22px 60px minmax(0,1fr) auto!important}
+.row.dado{opacity:.6}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--bink);margin-left:6px;vertical-align:2px}
+.membros{margin:4px 0 0;padding:0;font-size:14px;color:var(--mut)}
+.selbar{position:sticky;bottom:12px;margin-top:14px;background:var(--ink);color:var(--bg);border-radius:16px;padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;z-index:3}
+.selbar span{flex:1 1 200px}.selbar button{background:var(--bg);color:var(--ink)}
+.selbar .c{background:var(--red);color:#fff}.selbar .l{background:var(--yel);color:#2a1d00}
+.drawbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.drawbtns button{min-height:76px;border-radius:20px;font-size:18px;line-height:1.2}
+.drawbtns .l{background:linear-gradient(160deg,#f3c95a,#d9a12a);color:#2a1d00}
+.drawbtns .c{background:linear-gradient(160deg,#d8283a,#a3141f);color:#fff}
+.drawbtns small{display:block;font-weight:500;font-size:14px;opacity:.85}
+.resta{text-align:center;color:var(--mut);margin:0}
+.voz{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.voz .on{background:var(--blue);color:#fff}
+@media(max-width:600px){.row{grid-template-columns:22px 60px minmax(0,1fr)!important}.row .ra{grid-column:3}.cfg{grid-template-columns:1fr 1fr}.cfg label:last-child{grid-column:1/-1}.drawbtns button{font-size:16px;min-height:70px}}
+.modal{position:fixed;inset:0;background:rgba(4,16,10,.6);z-index:8;display:grid;place-items:center;padding:16px;overflow-y:auto}
+.sheet{background:var(--bg);border-radius:22px;width:min(560px,100%);padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35);border-top:8px solid var(--red)}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.mhead h2{margin:0;font-size:24px}
+.sheet form.add{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}.sheet form.add>label:first-child{grid-column:auto}
+.sheet .fotoRow{background:var(--soft);border-radius:16px;padding:12px}
+.sheet .fotoRow img{width:96px;height:96px}
+.mfoot{grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+.novo{min-height:48px;font-size:17px}
+.vsel{width:auto;max-width:100%;flex:1 1 220px}
+@media(max-width:600px){.modal{place-items:end center;padding:0}.sheet{border-radius:22px 22px 0 0;max-height:94vh;overflow-y:auto}.mfoot button{flex:1}}
+.sheet.gcheia{border-top-color:var(--red)}.sheet.glinha{border-top-color:var(--yel)}
+.show{position:fixed;inset:0;z-index:12;background:radial-gradient(circle at 50% 42%,#1f7650 0,#0b2a1c 45%,#040d08 100%);display:grid;place-items:center;color:#fff;overflow:hidden}
+.show canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stage{position:relative;text-align:center;display:grid;gap:16px;justify-items:center;padding:20px;width:min(540px,100%)}
+.slbl{margin:0;font-weight:700;font-size:18px;color:#ffd77a;text-wrap:balance}
+.rcard{width:min(300px,72vw);background:#fff;color:#14261d;border-radius:26px;padding:12px;box-shadow:0 24px 70px rgba(0,0,0,.55);border:6px solid var(--yel);position:relative}
+.scheia .rcard{border-color:var(--red)}
+.rimg{aspect-ratio:1;border-radius:18px;overflow:hidden;display:grid;place-items:center;font-size:110px;font-weight:800;background:linear-gradient(160deg,#f3c95a,#d9a12a);color:#2a1d00}
+.scheia .rimg{background:linear-gradient(160deg,#d8283a,#a3141f);color:#fff}
+.rimg img{width:100%;height:100%;object-fit:cover;display:block}
+.rnome{font-weight:800;font-size:21px;line-height:1.15;margin-top:10px;min-height:2.3em;display:grid;place-items:center;overflow-wrap:anywhere}
+.raios{position:absolute;left:50%;top:44%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;background:repeating-conic-gradient(rgba(255,215,122,.16) 0 9deg,transparent 9deg 22deg);opacity:0;transition:opacity .6s;border-radius:50%;-webkit-mask:radial-gradient(circle,#000 0,transparent 55%);mask:radial-gradient(circle,#000 0,transparent 55%)}
+.ganhou .raios{opacity:1}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.smsg h2{font:700 clamp(30px,7vw,46px)/1.1 'Mountains of Christmas',Rubik,serif;color:#ffd77a;text-shadow:0 3px 0 rgba(0,0,0,.4)}
+.smsg p{margin:6px 0 0;font-size:clamp(22px,5vw,30px);font-weight:800;text-wrap:balance}
+.show .btns{justify-content:center}.show .pri{background:#fff;color:#0f5a3c;min-width:160px}
+@media(prefers-reduced-motion:no-preference){.rcard.t{animation:tk .14s ease-out}@keyframes tk{from{transform:translateY(-22px) scale(.95);opacity:.4}}
+ .rcard.win{animation:win 1s cubic-bezier(.2,1.7,.4,1) both,glow 1s ease-in-out 1s infinite alternate}
+ @keyframes win{0%{transform:scale(.9)}45%{transform:scale(1.2) rotate(-4deg)}100%{transform:scale(1.05)}}
+ @keyframes glow{from{box-shadow:0 0 30px 4px rgba(255,215,122,.5)}to{box-shadow:0 0 80px 18px rgba(255,215,122,.9)}}
+ .ganhou .raios{animation:gira 14s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
+ .flash.on{animation:fl .7s ease-out}@keyframes fl{0%{opacity:.9}100%{opacity:0}}
+ .smsg:not([hidden]){animation:sobe .6s .2s both cubic-bezier(.2,1.4,.4,1)}@keyframes sobe{from{transform:translateY(24px) scale(.9);opacity:0}}}
+.pform{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+textarea{font:inherit;font-size:16px;color:inherit;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);width:100%;resize:vertical}
+textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.plista{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0 18px}
+.plista li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid var(--line)}
+.plista li.empty{display:block;grid-column:1/-1}
+.prize select{background:rgba(255,255,255,.92);color:#151a3a;border-color:transparent}
+@media(max-width:600px){.pform{grid-template-columns:1fr}}
+.conta-bar{max-width:980px;margin:0 auto;display:flex;justify-content:flex-end;gap:10px;align-items:center;flex-wrap:wrap;position:relative;color:#d4ecdf;font-size:14px}
+.conta-bar button{background:#fff;color:#0f5a3c;min-height:38px;font-size:14px}
+body.leitura #novo,body.leitura .chk,body.leitura .selbar,body.leitura [data-act=tipo],body.leitura [data-act=editar],body.leitura [data-act=dup],body.leitura [data-act=excluir],body.leitura [data-act=desfaz],body.leitura [data-act=aplicar],body.leitura [data-act=versug],body.leitura [data-act=todos],
+body.leitura [data-act=sortear],body.leitura [data-act=bola],body.leitura [data-act=limpar],body.leitura [data-act=nova],body.leitura [data-act=zerar],body.leitura [data-act=desfazer],body.leitura [data-act=prev],body.leitura [data-act=next],body.leitura [data-tab=pessoas],body.leitura .resta,body.leitura .voz{display:none!important}
+body.leitura .cfg input{pointer-events:none;background:var(--soft)}body.leitura .prize select{pointer-events:none;appearance:none}
+body.leitura .drawbtns{display:none}
+.acesso{margin-top:18px}
+</style></head><body>
+<header><div class="conta-bar" id="contaBar"></div><div class="in"><div><h1>Bingo de Natal</h1><p>Cadastre os brindes, confira se a conta fecha para as partidas e acompanhe o sorteio ao vivo.</p></div>
+<svg class="balls" viewBox="0 0 330 100" role="img" aria-label="Enfeites de Natal com as letras B I N G O"><defs><radialGradient id="sh" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient></defs><g font-family="Rubik,sans-serif" font-weight="800" font-size="24" text-anchor="middle"><line x1="40" y1="0" x2="40" y2="26" stroke="#e8d9a8" stroke-width="1.5"/><g transform="translate(40 62)"><rect x="-8" y="-38" width="16" height="10" rx="2" fill="#e8b33a"/><circle cy="-40" r="4" fill="none" stroke="#e8b33a" stroke-width="2"/><circle r="29" fill="#c41e2e"/><circle r="29" fill="url(#sh)"/><path d="M-27 6 Q0 16 27 6" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none"/><text y="5" fill="#fff">B</text></g><line x1="103" y1="0" x2="103" y2="8" stroke="#e8d9a8" stroke-width="1.5"/><g transform="translate(103 44)"><rect x="-8" y="-38" width="16" height="10" rx="2" fill="#e8b33a"/><circle cy="-40" r="4" fill="none" stroke="#e8b33a" stroke-width="2"/><circle r="29" fill="#e8b33a"/><circle r="29" fill="url(#sh)"/><path d="M-27 6 Q0 16 27 6" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none"/><text y="5" fill="#2a1d00">I</text></g><line x1="166" y1="0" x2="166" y2="34" stroke="#e8d9a8" stroke-width="1.5"/><g transform="translate(166 70)"><rect x="-8" y="-38" width="16" height="10" rx="2" fill="#e8b33a"/><circle cy="-40" r="4" fill="none" stroke="#e8b33a" stroke-width="2"/><circle r="29" fill="#fff"/><circle r="29" fill="url(#sh)"/><path d="M-27 6 Q0 16 27 6" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none"/><text y="5" fill="#14261d">N</text></g><line x1="229" y1="0" x2="229" y2="12" stroke="#e8d9a8" stroke-width="1.5"/><g transform="translate(229 48)"><rect x="-8" y="-38" width="16" height="10" rx="2" fill="#e8b33a"/><circle cy="-40" r="4" fill="none" stroke="#e8b33a" stroke-width="2"/><circle r="29" fill="#2fa36b"/><circle r="29" fill="url(#sh)"/><path d="M-27 6 Q0 16 27 6" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none"/><text y="5" fill="#fff">G</text></g><line x1="292" y1="0" x2="292" y2="28" stroke="#e8d9a8" stroke-width="1.5"/><g transform="translate(292 64)"><rect x="-8" y="-38" width="16" height="10" rx="2" fill="#e8b33a"/><circle cy="-40" r="4" fill="none" stroke="#e8b33a" stroke-width="2"/><circle r="29" fill="#c41e2e"/><circle r="29" fill="url(#sh)"/><path d="M-27 6 Q0 16 27 6" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none"/><text y="5" fill="#fff">O</text></g></g></svg></div>
+<nav role="tablist"><button role="tab" data-tab="brindes" aria-selected="true">Brindes</button><button role="tab" data-tab="pessoas" aria-selected="false">Participantes</button><button role="tab" data-tab="sorteio" aria-selected="false">Sorteio</button></nav></header>
+<div class="banner" id="banner" hidden></div>
+<main>
+<section id="t-brindes">
+ <div class="card conta">
+  <div class="cfg">
+   <label>Partidas<input id="cPart" type="number" min="1" max="99" inputmode="numeric"></label>
+   <label>Linhas por partida<input id="cLin" type="number" min="0" max="20" inputmode="numeric"></label>
+   <label>Linhas de sobra (empates)<input id="cSob" type="number" min="0" max="200" inputmode="numeric"></label>
+  </div>
+  <div id="medidor"></div>
+  <div id="sugest"></div>
+ </div>
+ <div class="tools"><button class="pri novo" id="novo" type="button">+ Novo brinde</button><input id="busca" type="search" placeholder="Buscar brinde"><div class="chips" id="chips"></div></div>
+ <ul id="lista"></ul>
+ <div id="selbar"></div>
+</section>
+<section id="t-pessoas" hidden>
+ <div class="card"><h2 style="margin:0 0 6px">Participantes</h2><p class="hint" style="margin:0 0 12px">Os nomes aparecem na lista de "Quem ganhou?" na hora do sorteio. Digite um nome ou cole vários, um por linha.</p>
+ <form id="pForm" class="pform"><textarea id="pNomes" rows="3" maxlength="20000" placeholder="Ana Souza&#10;João Pereira&#10;Família Lima"></textarea><button class="pri" id="pAdd">Adicionar</button></form></div>
+ <div class="tools"><input id="pBusca" type="search" placeholder="Buscar participante"><span class="hint" id="pConta" style="margin:0"></span></div>
+ <ul id="pLista" class="plista"></ul><div id="pAcoes" style="margin-top:14px"></div>
+ <div class="card acesso" id="acesso" hidden><h2 style="margin:0 0 6px">Quem pode editar</h2><p class="hint" style="margin:0 0 12px">Só você vê esta parte. Coloque o e-mail Google de cada pessoa que pode cadastrar brindes e fazer o sorteio, um por linha. Quem não está na lista só consegue ver.</p>
+ <form id="aForm" class="pform"><textarea id="aEmails" rows="4" placeholder="ana@gmail.com&#10;joao@gmail.com"></textarea><button class="pri">Salvar acesso</button></form></div>
+</section>
+<section id="t-sorteio" hidden><div id="sorteio"></div></section>
+</main>
+<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTit"><div class="mhead"><h2 id="mTit">Novo brinde</h2><button type="button" class="sm ghost" id="mX">Fechar</button></div>
+ <form class="add" id="form">
+  <label>Nome do brinde<input id="fNome" required maxlength="120" placeholder="Ex.: Panetone"></label>
+  
+  <label>Valor (R$)<input id="fValor" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Opcional"></label>
+  <div class="fotoRow" id="fotoRow" hidden><img id="fPrev" alt="Prévia da foto do brinde" hidden><label class="up" id="fUp">Adicionar foto<input type="file" id="fFoto" accept="image/png,image/jpeg,image/webp,image/gif,image/*"></label>
+  <button type="button" class="ghost sm" id="fRem" hidden>Remover foto</button><span class="hint" id="fInfo" style="margin:0"></span></div>
+  <div class="tipo"><label class="radio"><input type="radio" name="fTipo" value="linha" checked>Linha</label><label class="radio"><input type="radio" name="fTipo" value="cheia">Cartela cheia</label>
+  </div>
+  <div class="mfoot"><button type="button" class="ghost" id="fCancel">Cancelar</button><button class="pri" id="fBtn">Salvar brinde</button></div>
+ </form>
+</div></div>
+<div class="modal" id="mGan" hidden><div class="sheet" id="gSheet" role="dialog" aria-modal="true" aria-labelledby="gTit"><div class="mhead"><h2 id="gTit">Sortear brinde</h2><button type="button" class="sm ghost" id="gX">Fechar</button></div>
+ <form id="gForm" class="add" style="grid-template-columns:1fr"><label>Quem ganhou?<select id="gSel"></select></label><label id="gOutroL" hidden>Nome<input id="gNome" maxlength="80" autocomplete="off" placeholder="Nome de quem bateu"></label><p class="hint" id="gHint" style="margin:0"></p>
+ <div class="mfoot"><button type="button" class="ghost" id="gCancel">Cancelar</button><button class="pri" id="gGo">Sortear!</button></div></form></div></div>
+<div class="show" id="show" hidden><div class="raios" aria-hidden="true"></div><div class="flash" id="flash"></div><canvas id="confete" aria-hidden="true"></canvas>
+ <div class="stage" aria-live="polite"><p class="slbl" id="shTipo"></p><div class="rcard" id="rcard"><div class="rimg" id="rimg"></div><div class="rnome" id="rnome"></div></div>
+ <div class="smsg" id="shMsg" hidden><h2 id="shTit"></h2><p id="shSub"></p></div><div class="btns" id="shBtns" hidden><button class="pri" id="shOk">Fechar</button></div></div></div>
+<div class="toast" id="toast" hidden role="status"></div>
+<div class="lbx" id="lbx" hidden><div><img id="lbxImg" alt=""><span id="lbxTxt"></span><button class="sm" id="lbxX">Fechar</button></div></div>
+<script>
+/* ============ CONFIGURAÇÃO (preencha seguindo o LEIA-ME) ============ */
+const FIREBASE_CONFIG = {
+  apiKey: "COLE_AQUI",
+  authDomain: "COLE_AQUI.firebaseapp.com",
+  projectId: "COLE_AQUI",
+  appId: "COLE_AQUI"
+};
+const DONO_EMAIL = "seu-email@gmail.com"; // o mesmo e-mail colocado nas regras do Firestore
+/* ==================================================================== */
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(+n||0);
+const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const TIPO={linha:'Linha',cheia:'Cartela cheia'};
+const S={pessoas:[],pBusca:'',brindes:[],cfg:{partidas:10,linhasPor:3,sobra:10},sorteio:{atual:1,entregas:[],bolas:[]},tab:'brindes',filtro:'todos',busca:'',editId:null,conf:null,nomes:{},selec:new Set(),anim:false};
+let db=null,auth=null,usuario=null,editor=false,editores=[],assets=null,tts=null,meuId=null,unsubPart=null,byId={},fPrev=null,fSub='',fTok=0,fEnv=false,fAtual='',fRemover=false,voz=true,vozBloq=false,vozEsc='';
+try{vozEsc=localStorage.getItem('bingoVozEsc')||''}catch(_){}
+try{voz=localStorage.getItem('bingoVoz')!=='0'}catch(_){}
+const okId=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{8,64}$/.test(v);
+const okKit=v=>typeof v==='string'&&/^[a-z0-9]{4,40}$/.test(v);
+const fotoCache={},fotoPend={};
+function fotoSrc(id){if(!okId(id))return Promise.resolve('');if(fotoCache[id])return Promise.resolve(fotoCache[id]);if(!db)return Promise.resolve('');
+ if(!fotoPend[id])fotoPend[id]=db.doc('fotos/'+id).get().then(d=>{const u=d.exists&&d.data().data;fotoCache[id]=typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(u)?u:'';return fotoCache[id]}).catch(()=>{delete fotoPend[id];return ''});return fotoPend[id]}
+const img=(id,alt)=>okId(id)?`<img data-foto="${esc(id)}" ${fotoCache[id]?`src="${fotoCache[id]}"`:''} alt="${esc(alt||'')}">`:'';
+function hidrata(){document.querySelectorAll('img[data-foto]:not([src])').forEach(el=>{const id=el.dataset.foto;fotoSrc(id).then(u=>{if(u)el.src=u;else el.remove()})})}
+new MutationObserver(hidrata).observe(document.body,{childList:true,subtree:true});
+const chains={};
+let tt;function aviso(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4500)}
+function falha(e){const c=e&&e.code;if(c==='permission-denied'||c==='invalid_argument')aviso('Sua conta não tem permissão para editar. Peça ao organizador para incluir o seu e-mail.');else if(c==='quota_exceeded')aviso('O armazenamento chegou ao limite.');else aviso('Não deu para salvar agora. Tente novamente.')}
+function grava(path,fn){if(!db||!editor)return;chains[path]=(chains[path]||Promise.resolve()).then(fn).catch(falha)}
+const salva=(path,obj)=>{const b=JSON.parse(JSON.stringify(obj));grava(path,()=>db.doc(path).set(b))};
+const apaga=path=>grava(path,()=>db.doc(path).delete());
+const salvaBrinde=x=>{const{id,...r}=x;salva('brindes/'+id,{id,...r})};
+function liberaFoto(id){if(!db||!editor||!okId(id)||S.brindes.some(b=>b.foto===id))return;delete fotoCache[id];delete fotoPend[id];db.doc('fotos/'+id).delete().catch(()=>{})}
+function pontua(){const vs=S.brindes.map(b=>+b.valor).filter(v=>v>0),m=vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:1;return b=>+b.valor>0?+b.valor:m}
+
+/* unidades = prêmios: brindes soltos ou kits */
+function unidades(){const m=new Map();S.brindes.forEach(b=>{const k=b.kit?'k:'+b.kit:b.id;if(!m.has(k))m.set(k,{key:k,kit:b.kit||'',itens:[]});m.get(k).itens.push(b)});
+ const sc=pontua();return[...m.values()].map(u=>({...u,tipo:u.itens.some(b=>b.tipo==='cheia')?'cheia':'linha',score:u.itens.reduce((a,b)=>a+sc(b),0),valor:u.itens.reduce((a,b)=>a+(+b.valor||0),0),nome:u.itens.map(b=>b.nome).join(' + ')}))}
+const entregues=()=>{const s=new Set();(S.sorteio.entregas||[]).forEach(e=>(e.ids||[]).forEach(i=>s.add(i)));return s};
+const partidaDe=id=>{const e=(S.sorteio.entregas||[]).find(e=>(e.ids||[]).includes(id));return e?e.partida:0};
+
+function necessidade(){const c=S.cfg;return{nC:c.partidas,nL:c.partidas*c.linhasPor+c.sobra}}
+function planejar(){const{nC,nL}=necessidade(),U=unidades(),desc=(a,b)=>b.score-a.score;
+ const C=U.filter(u=>u.tipo==='cheia').sort(desc),L=U.filter(u=>u.tipo==='linha').sort(desc);let c=C.length,l=L.length;const acts=[];
+ /* 1. falta linha e sobra cheia: passa as cheias de menor valor para linha */
+ const cp=[...C].reverse(),reb=[];while(l<nL&&c>nC&&cp.length){const u=cp.shift();reb.push(u);acts.push({t:'reb',u:[u]});c--;l++}
+ const fixas=C.filter(u=>!reb.includes(u));
+ /* 2. linhas que sobram vão para o lado da cheia: formam as cheias que faltam e reforçam as de menor valor (até 3 brindes por prêmio) */
+ let E=Math.max(0,l-nL);const g=Math.min(Math.max(0,nC-c),E),cap=g*3+fixas.reduce((a,u)=>a+Math.max(0,3-u.itens.length),0),m=Math.min(E,cap);
+ const bins=[...fixas.map(u=>({u,n:u.itens.length,add:[],tot:u.score})),...Array.from({length:g},()=>({u:null,n:0,add:[],tot:0}))];
+ L.slice(0,m).forEach(x=>{let b=null;for(const y of bins){if(y.n+x.itens.length>3&&y.n>0)continue;if(!b||y.tot<b.tot)b=y}if(!b)b=bins.reduce((a,y)=>y.tot<a.tot?y:a);b.add.push(x);b.n+=x.itens.length;b.tot+=x.score});
+ bins.forEach(b=>{if(!b.u){if(b.add.length===1)acts.push({t:'prom',u:b.add});else if(b.add.length)acts.push({t:'kit',u:b.add,para:'cheia'})}else b.add.forEach(x=>acts.push({t:'add',alvo:b.u,u:[x]}))});
+ c+=g;l-=m;E-=m;
+ /* 3. se ainda sobra linha, junta as de menor valor em pares */
+ const pool=L.slice(m);while(E>0&&pool.length>=2){acts.push({t:'kit',u:[pool.pop(),pool.pop()],para:'linha'});E--;l--}
+ const vr=u=>u.itens.reduce((a,b)=>a+(+b.valor||0),0),vals=bins.filter(b=>b.u||b.add.length).map(b=>(b.u?vr(b.u):0)+b.add.reduce((a,x)=>a+vr(x),0)),temValor=S.brindes.some(b=>+b.valor>0);
+ const T=U.length,k=S.cfg.linhasPor,capP=Math.max(0,Math.floor((T-S.cfg.sobra)/(1+k)));
+ return{acts,c,l,nC,nL,faltaC:Math.max(0,nC-c),faltaL:Math.max(0,nL-l),extraC:Math.max(0,c-nC),extraL:Math.max(0,l-nL),cap:capP,faixa:temValor&&vals.length?[Math.min(...vals),Math.max(...vals)]:null}}
+function aplicar(acts){const kids=new Map();acts.forEach(a=>{
+ if(a.t==='kit'){const kid=novoId();a.u.flatMap(u=>u.itens).forEach(b=>{b.tipo=a.para;b.kit=kid;salvaBrinde(b)})}
+ else if(a.t==='add'){if(!kids.has(a.alvo.key))kids.set(a.alvo.key,a.alvo.kit||novoId());const kid=kids.get(a.alvo.key);[...a.alvo.itens,...a.u[0].itens].forEach(b=>{b.tipo='cheia';b.kit=kid;salvaBrinde(b)})}
+ else a.u[0].itens.forEach(b=>{b.tipo=a.t==='prom'?'cheia':'linha';salvaBrinde(b)})});S.verSug=false;render();aviso('Organização aplicada.')}
+
+function render(){byId={};S.brindes.forEach(b=>byId[b.id]=b);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
+ ['brindes','pessoas','sorteio'].forEach(t=>$('#t-'+t).hidden=S.tab!==t);rConta();rLista();rPessoas();rSorteio()}
+
+function rConta(){const c=S.cfg;[['#cPart','partidas'],['#cLin','linhasPor'],['#cSob','sobra']].forEach(([s,k])=>{if(document.activeElement!==$(s))$(s).value=c[k]});
+ const U=unidades(),hc=U.filter(u=>u.tipo==='cheia').length,hl=U.length-hc,{nC,nL}=necessidade();
+ const met=(cls,nome,tem,prec,det)=>{const max=Math.max(tem,prec,1);return `<div class="meter ${cls}"><div class="top">${nome}: ${tem} de ${prec}<span class="${tem>=prec?'ok':'falta'}">${tem>=prec?(tem>prec?`sobram ${tem-prec}`:'na conta'):`faltam ${prec-tem}`}</span></div>
+  <div class="bar" role="img" aria-label="${tem} de ${prec}"><i style="width:${Math.min(100,tem/max*100)}%"></i><b style="left:calc(${prec/max*100}% - 2px)"></b></div><span class="hint" style="margin:0;font-size:14px">${det}</span></div>`};
+ $('#medidor').innerHTML=met('c','Cartela cheia',hc,nC,`1 por partida × ${c.partidas} partidas`)+met('l','Linha',hl,nL,`${c.linhasPor} por partida × ${c.partidas} = ${c.partidas*c.linhasPor}, mais ${c.sobra} de sobra`);
+ if(!S.brindes.length){$('#sugest').innerHTML='';return}
+ const p=planejar(),li=[],nm=u=>`<b>${esc(u.nome)}</b>`;
+ p.acts.forEach(a=>{if(a.t==='kit')li.push(`Juntar ${a.u.map(nm).join(' + ')} em 1 prêmio de ${a.para==='cheia'?'cartela cheia':'linha'}`);else if(a.t==='prom')li.push(`Passar ${nm(a.u[0])} de linha para cartela cheia`);else if(a.t==='add')li.push(`Acrescentar ${nm(a.u[0])} ao prêmio de cartela cheia ${nm(a.alvo)}`);else li.push(`Passar ${nm(a.u[0])} de cartela cheia para linha`)});
+ const certo=hc===nC&&hl===nL,res=`Depois: <b>${p.c} cartela(s) cheia(s)</b> e <b>${p.l} linha(s)</b> (precisa de ${nC} e ${nL}).`+(p.faixa?` As cartelas cheias ficam entre <b>${esc(brl(p.faixa[0]))}</b> e <b>${esc(brl(p.faixa[1]))}</b>.`:'');
+ const avisoF=(p.faltaC||p.faltaL)?`<p style="margin:6px 0">Faltam ${[p.faltaC&&p.faltaC+' cartela(s) cheia(s)',p.faltaL&&p.faltaL+' linha(s)'].filter(Boolean).join(' e ')}${p.acts.length?' mesmo reorganizando':''}. Com ${U.length} prêmios dá para fazer até <b>${p.cap} partida(s)</b> com ${c.linhasPor} linhas e ${c.sobra} de sobra. Cadastre mais brindes ou ajuste os números acima.</p>`:'';
+ let x;
+ if(certo)x=`<h3>Tudo certo</h3><p style="margin:4px 0">Os brindes fecham exatamente com ${c.partidas} partidas.</p>`;
+ else if(!p.acts.length)x=`<h3>Situação</h3>${avisoF||`<p style="margin:4px 0">Nada a reorganizar.${p.extraC?` Há ${p.extraC} cartela(s) cheia(s) a mais, que ficam de reserva.`:''}</p>`}`;
+ else if(!S.verSug)x=`<h3>Os brindes não fecham com ${c.partidas} partidas</h3><p style="margin:4px 0 12px">A página pode juntar e reclassificar brindes para alinhar a conta.</p><button class="pri" data-act="versug">Sugerir organização</button>`;
+ else x=`<h3>Sugestão de organização</h3><ul>${li.map(v=>`<li>${v}</li>`).join('')}</ul><p style="margin:4px 0">${res}</p>${avisoF}<div class="btns"><button class="pri" data-act="aplicar">Aplicar sugestão</button><button class="ghost" data-act="fechasug">Cancelar</button></div>`;
+ $('#sugest').innerHTML=`<div class="sug">${x}</div>`}
+
+function rLista(){const U=unidades(),dado=entregues(),hc=U.filter(u=>u.tipo==='cheia').length,v=S.brindes.reduce((a,b)=>a+(+b.valor||0),0);
+ $('#chips').innerHTML=[['todos',`Todos (${U.length})`],['linha',`Linha (${U.length-hc})`],['cheia',`Cartela cheia (${hc})`]].map(([k,t])=>`<button class="sm" data-act="filtro" data-f="${k}" aria-pressed="${S.filtro===k}">${t}</button>`).join(' ')+(v?` <span class="hint" style="margin:0 0 0 6px">Valor total ${esc(brl(v))}</span>`:'');
+ const q=S.busca.toLowerCase();
+ const ls=U.filter(u=>(S.filtro==='todos'||S.filtro===u.tipo)&&(!q||u.itens.some(b=>(b.nome+' '+(b.doador||'')).toLowerCase().includes(q)))).sort((a,b)=>Math.max(...b.itens.map(x=>x.criadoEm||0))-Math.max(...a.itens.map(x=>x.criadoEm||0)));
+ S.visiveis=ls.map(u=>u.key);const todos=ls.length&&ls.every(u=>S.selec.has(u.key));
+ $('#chips').insertAdjacentHTML('beforeend',ls.length?` <button class="sm ghost" data-act="todos">${todos?'Desmarcar todos':'Selecionar todos'}</button>`:'');
+ $('#lista').innerHTML=ls.length?ls.map(u=>{const t=u.tipo,f=u.itens.find(b=>okId(b.foto)),pd=u.itens.some(b=>dado.has(b.id))?partidaDe(u.itens[0].id):0,k=esc(u.key);
+  const foto=f?`<button class="ph ${t}" data-act="foto" data-id="${esc(f.id)}" aria-label="Ver foto">${img(f.foto,f.nome)}</button>`:`<span class="ph ${t}" aria-hidden="true">${u.kit?'K':esc((u.nome[0]||'?').toUpperCase())}</span>`;
+  const sel=`<input type="checkbox" class="chk" data-sel="${k}" aria-label="Selecionar ${esc(u.nome)}" ${S.selec.has(u.key)?'checked':''}>`;
+  const tag=pd?`<span class="badge">sorteado na partida ${pd}</span>`:'';
+  const pill=`<button class="sm pill ${t}" data-act="tipo" data-k="${k}" title="Trocar tipo">${TIPO[t]} ⇄</button>`;
+  if(u.kit)return `<li class="row ${pd?'dado':''}">${sel}${foto}<div><b>Kit: ${esc(u.nome)}</b>${tag}<ul class="membros">${u.itens.map(b=>`<li>${esc(b.nome)}${b.doador?' · '+esc(b.doador):''}${+b.valor>0?' · '+esc(brl(b.valor)):''}</li>`).join('')}</ul></div>
+   <div class="ra">${pill}<button class="sm ghost" data-act="desfaz" data-k="${k}">Desfazer kit</button></div></li>`;
+  const b=u.itens[0],quem=b.criadoNome,info=[b.doador&&'Doado por '+b.doador,+b.valor>0&&brl(b.valor),quem&&'cadastrado por '+quem].filter(Boolean).join(' · ');
+  return `<li class="row ${pd?'dado':''}">${sel}${foto}<div><b>${esc(b.nome)}</b>${tag}${info?`<small>${esc(info)}</small>`:''}</div><div class="ra">${pill}
+  <button class="sm ghost" data-act="editar" data-id="${esc(b.id)}">Editar</button><button class="sm ghost" data-act="dup" data-id="${esc(b.id)}">Duplicar</button>
+  <button class="sm ${S.conf===b.id?'red':'ghost'}" data-act="excluir" data-id="${esc(b.id)}">${S.conf===b.id?'Confirmar':'Excluir'}</button></div></li>`}).join('')
+  :`<li class="empty">${S.brindes.length?'Nenhum brinde encontrado com esse filtro.':'Nenhum brinde cadastrado ainda. Toque em + Novo brinde para começar.'}</li>`;
+ const keys=new Set(U.map(u=>u.key));[...S.selec].forEach(k=>{if(!keys.has(k))S.selec.delete(k)});const n=S.selec.size;
+ $('#selbar').innerHTML=n?`<div class="selbar"><span>${n} selecionado(s)${n>1?'. Juntar num kit de:':''}</span>${n>1?`<button class="sm c" data-act="juntar" data-t="cheia">Cartela cheia</button><button class="sm l" data-act="juntar" data-t="linha">Linha</button>`:''}<button class="sm red" data-act="excluirsel">${S.conf==='sel'?`Confirmar exclusão de ${S.brindes.filter(b=>S.selec.has(b.kit?'k:'+b.kit:b.id)).length} brinde(s)`:'Excluir'}</button><button class="sm" data-act="limpasel">Limpar</button></div>`:''}
+
+function rSorteio(){const N=S.cfg.partidas,so=S.sorteio,a=Math.max(1,so.atual||1),ent=so.entregas||[],bolas=so.bolas||[],dado=entregues();
+ const U=unidades().filter(u=>!u.itens.some(b=>dado.has(b.id))),rl=U.filter(u=>u.tipo==='linha').length,rc=U.length-rl,ult=bolas[bolas.length-1];
+ const desta=ent.filter(e=>e.partida===a).slice().reverse();
+ let h=`<div class="pnav"><button data-act="prev" aria-label="Partida anterior" ${a<=1?'disabled':''}>‹</button><div><small>Partida</small><b>${a}</b><small>de ${N}</small></div><button data-act="next" aria-label="Próxima partida">›</button></div>
+ <div class="drawbtns"><button class="l" data-act="sortear" data-t="linha" ${rl?'':'disabled'}>Sortear brinde de linha<small>restam ${rl}</small></button><button class="c" data-act="sortear" data-t="cheia" ${rc?'':'disabled'}>Sortear brinde de cartela cheia<small>restam ${rc}</small></button></div>
+ <p class="resta">Empate na linha? Sorteie mais um brinde de linha para cada ganhador. <button class="sm ${som?'on':'ghost'}" data-act="som" aria-pressed="${som}" style="margin-left:6px">Efeitos sonoros ${som?'ligados':'desligados'}</button></p>
+ <div class="prizes" id="prizes" style="margin-top:14px">${desta.map(e=>{const its=(e.ids||[]).map(i=>byId[i]).filter(Boolean);
+  return `<div class="prize ${e.tipo==='cheia'?'cheia':'linha'}"><span class="tag">${TIPO[e.tipo==='cheia'?'cheia':'linha']}</span><div class="rev">${esc(its.map(b=>b.nome).join(' + ')||'(brinde removido)')}</div>
+  <div class="pfotos">${its.filter(b=>okId(b.foto)).map(b=>`<button data-act="foto" data-id="${esc(b.id)}" aria-label="Ampliar foto">${img(b.foto,b.nome)}</button>`).join('')}</div>
+  <select data-gan="${esc(e.id)}" aria-label="Quem ganhou">${opcoesGan(e.ganhador||'')}</select><button class="un" data-act="desfazer" data-e="${esc(e.id)}">Desfazer</button></div>`}).join('')}</div>
+ ${!desta.length?'<p class="hint" style="text-align:center">Nenhum brinde sorteado nesta partida ainda.</p>':''}
+ <h2>Cantar números</h2>
+ <div class="bingo"><div class="big pop" aria-live="polite">${ult?`<div><small>${'BINGO'[Math.floor((ult-1)/15)]}</small><b>${ult}</b></div>`:'<small>Sem números</small>'}</div><div>
+ <div class="board">${[...'BINGO'].map((L,r)=>`<i>${L}</i>`+Array.from({length:15},(_,i)=>{const n=r*15+i+1;return `<span class="${bolas.includes(n)?'on':''}">${n}</span>`}).join('')).join('')}</div>
+ <div class="btns"><button class="pri" data-act="bola" ${bolas.length>=75?'disabled':''}>Sortear número</button>${ult?`<button class="ghost" data-act="repetir">Repetir</button>`:''}<button class="ghost" data-act="limpar">Limpar números</button><button class="ghost" data-act="nova">Próxima partida</button></div>
+ <div class="voz" style="margin-top:10px">${podeFalar()?`<button class="sm ${voz?'on':'ghost'}" data-act="voz" aria-pressed="${voz}">Voz ${voz?'ligada':'desligada'}</button><select id="vozSel" class="vsel" aria-label="Escolher voz">${opcoesVoz().map(o=>`<option value="${esc(o.v)}" ${o.v===vozAtual()?'selected':''}>${esc(o.t)}</option>`).join('')}</select><button class="sm ghost" data-act="testar">Testar voz</button><span class="hint" style="margin:0">${bolas.length} de 75 sorteados</span>`:`<span class="hint" style="margin:0">${bolas.length} de 75 sorteados. Este aparelho não tem voz em português do Brasil; abra a página no Chrome ou no Edge do computador.</span>`}</div></div></div>`;
+ const es=ent.slice().sort((x,y)=>x.partida-y.partida);
+ h+=`<h2>Prêmios entregues</h2>`+(es.length?`<table class="stack hist"><thead><tr><th>Partida</th><th>Tipo</th><th>Brinde</th><th>Ganhador</th></tr></thead><tbody>${es.map(e=>`<tr><td data-l="Partida">${+e.partida}</td><td data-l="Tipo">${TIPO[e.tipo==='cheia'?'cheia':'linha']}</td><td data-l="Brinde">${esc((e.ids||[]).map(i=>byId[i]&&byId[i].nome).filter(Boolean).join(' + ')||'(removido)')}</td><td data-l="Ganhador">${esc(e.ganhador||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="hint">Nenhum prêmio entregue ainda.</p>');
+ if(ent.length||bolas.length)h+=`<div class="btns" style="margin-top:18px"><button class="sm ${S.conf==='zerar'?'red':'ghost'}" data-act="zerar">${S.conf==='zerar'?`Confirmar: apagar ${ent.length} prêmio(s) sorteado(s) e os números`:'Zerar sorteio'}</button></div><p class="hint" style="margin-top:6px">Zerar devolve todos os brindes ao sorteio, apaga os números e volta para a partida 1. Os brindes cadastrados continuam.</p>`;
+ $('#sorteio').innerHTML=h}
+
+function setSorteio(o){S.sorteio={...S.sorteio,...o};salva('evento/sorteio',S.sorteio);render()}
+/* sorteio com suspense */
+let som=true;try{som=localStorage.getItem('bingoSom')!=='0'}catch(_){}
+let AC=null,tipoSort='linha';
+const dorme=ms=>new Promise(r=>setTimeout(r,ms));
+const calmo=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(_){return null}}
+function tom(f,t0,dur,tp,vol){const a=AC,o=a.createOscillator(),g=a.createGain();o.type=tp;o.frequency.setValueAtTime(f,t0);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(a.destination);o.start(t0);o.stop(t0+dur+.05)}
+function ruido(seg){const a=AC,b=a.createBuffer(1,Math.floor(a.sampleRate*seg),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const n=a.createBufferSource();n.buffer=b;return n}
+function tique(p){if(!som||!AC)return;try{tom(700+p*700,AC.currentTime,.06,'square',.05);tom(1400+p*900,AC.currentTime,.03,'sine',.04)}catch(_){}}
+function rufar(seg){if(!som||!AC)return;try{const a=AC,t=a.currentTime,n=ruido(1);n.loop=true;const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=220;bp.Q.value=.9;
+ const am=a.createGain();am.gain.value=.55;const lfo=a.createOscillator();lfo.frequency.setValueAtTime(14,t);lfo.frequency.linearRampToValueAtTime(24,t+seg);const lg=a.createGain();lg.gain.value=.45;lfo.connect(lg).connect(am.gain);
+ const g=a.createGain();g.gain.setValueAtTime(.04,t);g.gain.linearRampToValueAtTime(.55,t+seg);g.gain.linearRampToValueAtTime(.0001,t+seg+.08);n.connect(bp).connect(am).connect(g).connect(a.destination);n.start(t);lfo.start(t);n.stop(t+seg+.1);lfo.stop(t+seg+.1)}catch(_){}}
+function prato(){if(!som||!AC)return;try{const a=AC,t=a.currentTime,n=ruido(2),hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=4500;const g=a.createGain();g.gain.setValueAtTime(.45,t);g.gain.exponentialRampToValueAtTime(.0001,t+1.8);n.connect(hp).connect(g).connect(a.destination);n.start(t);
+ const b=a.createOscillator(),bg=a.createGain();b.type='sine';b.frequency.setValueAtTime(120,t);b.frequency.exponentialRampToValueAtTime(45,t+.35);bg.gain.setValueAtTime(.7,t);bg.gain.exponentialRampToValueAtTime(.0001,t+.5);b.connect(bg).connect(a.destination);b.start(t);b.stop(t+.6)}catch(_){}}
+function fanfarra(){if(!som||!AC)return;try{const t=AC.currentTime+.15,N=[523.25,659.25,783.99,1046.5];N.forEach((f,i)=>{tom(f,t+i*.13,.22,'sawtooth',.06);tom(f,t+i*.13,.25,'triangle',.12)});
+ [1046.5,1318.5,1568,2093].forEach(f=>{tom(f/2,t+.6,1.6,'triangle',.09);tom(f,t+.6,1.4,'sine',.05)});[0,.08,.16,.24,.32].forEach(d=>tom(2637+Math.random()*900,t+1+d,.18,'sine',.035))}catch(_){}}
+let confRaf=0;
+function confete(){const cv=$('#confete'),x=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+ const cores=['#c41e2e','#e8b33a','#ffffff','#2fa36b','#ffd77a'],P=Array.from({length:180},(_,i)=>{const lado=i%2?1:-1;return{x:W/2+lado*W*.18,y:H*.45,vx:lado*(2+Math.random()*7)*(Math.random()<.3?-1:1),vy:-(6+Math.random()*9),r:Math.random()*6.28,vr:(Math.random()-.5)*.3,w:6+Math.random()*7,h:4+Math.random()*5,c:cores[i%cores.length]}});
+ const t0=performance.now();cancelAnimationFrame(confRaf);(function f(now){const k=(now-t0)/1000;x.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=.22;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.max(0,1-Math.max(0,k-3)/1.5);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)));x.restore()});if(k<4.5)confRaf=requestAnimationFrame(f);else x.clearRect(0,0,W,H)})(t0)}
+function cartao(u){const f=u.itens.find(b=>okId(b.foto));$('#rimg').innerHTML=f?img(f.foto,f.nome):`<span>${esc((u.nome[0]||'?').toUpperCase())}</span>`;$('#rnome').textContent=u.nome}
+function pedeNome(tipo){if(S.anim)return;const dado=entregues();if(!unidades().some(u=>u.tipo===tipo&&!u.itens.some(b=>dado.has(b.id)))){aviso(`Acabaram os brindes de ${TIPO[tipo].toLowerCase()}.`);return}
+ tipoSort=tipo;$('#gTit').textContent=`Sortear brinde de ${TIPO[tipo].toLowerCase()}`;$('#gNome').value='';$('#gSheet').className='sheet g'+tipo;
+ const gan=new Set((S.sorteio.entregas||[]).map(e=>e.ganhador).filter(Boolean));
+ $('#gSel').innerHTML=`<option value="">${S.pessoas.length?'Escolha na lista':'Sem participantes cadastrados'}</option>`+S.pessoas.map(n=>`<option value="${esc(n)}">${esc(n)}${gan.has(n)?' (já ganhou)':''}</option>`).join('')+`<option value="__outro">Outra pessoa (digitar o nome)</option><option value="__depois">Anotar o nome depois</option>`;
+ $('#gSel').value=S.pessoas.length?'':'__outro';gSelMuda();$('#gHint').textContent=S.pessoas.length?'':'Cadastre os nomes na aba Participantes para escolher numa lista.';
+ $('#mGan').hidden=false;setTimeout(()=>(S.pessoas.length?$('#gSel'):$('#gNome')).focus(),30)}
+function gSelMuda(){const v=$('#gSel').value;$('#gOutroL').hidden=v!=='__outro';$('#gGo').disabled=!v||(v==='__outro'&&!$('#gNome').value.trim())}
+async function sortearShow(tipo,nome){const dado=entregues(),cand=unidades().filter(u=>u.tipo===tipo&&!u.itens.some(b=>dado.has(b.id)));if(!cand.length||S.anim)return;
+ S.anim=true;ac();const ganho=cand[Math.floor(Math.random()*cand.length)],rm=calmo(),n=rm?5:36;
+ const seq=[];let ult=null;for(let i=0;i<n-1;i++){let u=cand[Math.floor(Math.random()*cand.length)];if(cand.length>1)while(u===ult)u=cand[Math.floor(Math.random()*cand.length)];seq.push(u);ult=u}
+ if(cand.length>1&&seq[seq.length-1]===ganho)seq[seq.length-1]=cand.find(u=>u!==ganho);seq.push(ganho);
+ const dl=seq.map((_,i)=>rm?400:Math.round(45+520*Math.pow(i/(n-1),2.8)));
+ const sh=$('#show');sh.className='show s'+tipo;sh.hidden=false;$('#shTipo').textContent=nome?`Sorteando o brinde de ${TIPO[tipo].toLowerCase()} de ${nome}…`:`Sorteando brinde de ${TIPO[tipo].toLowerCase()}…`;
+ $('#shMsg').hidden=true;$('#shBtns').hidden=true;const rc=$('#rcard');rc.className='rcard';
+ rufar(dl.reduce((a,b)=>a+b,0)/1000);
+ for(let i=0;i<seq.length;i++){cartao(seq[i]);if(!rm){rc.classList.remove('t');void rc.offsetWidth;rc.classList.add('t')}tique(i/seq.length);await dorme(dl[i])}
+ prato();fanfarra();sh.classList.add('ganhou');rc.classList.remove('t');rc.classList.add('win');const fl=$('#flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');if(!rm)confete();
+ $('#shTipo').textContent=`Partida ${Math.max(1,S.sorteio.atual||1)} · ${TIPO[tipo]}`;$('#shTit').textContent=nome?`${nome}, você ganhou`:'Temos um ganhador!';$('#shSub').textContent=nome?ganho.nome+'!':`O prêmio é ${ganho.nome}!`;$('#shMsg').hidden=false;$('#shBtns').hidden=false;$('#shOk').focus();
+ S.anim=false;setSorteio({entregas:[...(S.sorteio.entregas||[]),{id:novoId(),partida:Math.max(1,S.sorteio.atual||1),tipo,ids:ganho.itens.map(b=>b.id),ganhador:(nome||'').slice(0,80)}]});
+ if(voz&&podeFalar())setTimeout(()=>falaTxt(nome?`${nome}, você ganhou ${ganho.nome}!`:`O prêmio é ${ganho.nome}!`),1500)}
+function fechaShow(){if(S.anim)return;cancelAnimationFrame(confRaf);$('#show').hidden=true;try{speechSynthesis.cancel()}catch(_){}}
+
+/* participantes */
+const ordena=a=>a.slice().sort((x,y)=>x.localeCompare(y,'pt-BR',{sensitivity:'base'}));
+function salvaPessoas(){S.pessoas=ordena(S.pessoas).slice(0,1000);salva('evento/participantes',{nomes:S.pessoas})}
+function rPessoas(){const q=S.pBusca.toLowerCase(),ls=S.pessoas.filter(n=>!q||n.toLowerCase().includes(q)),gan=new Set((S.sorteio.entregas||[]).map(e=>e.ganhador).filter(Boolean));
+ $('#pConta').textContent=`${S.pessoas.length} participante(s)`;
+ $('#pLista').innerHTML=ls.length?ls.map(n=>`<li><span>${esc(n)}${gan.has(n)?'<span class="badge">já ganhou</span>':''}</span><button class="sm ghost" data-act="tirap" data-n="${esc(n)}" aria-label="Remover ${esc(n)}">Remover</button></li>`).join(''):`<li class="empty">${S.pessoas.length?'Ninguém encontrado.':'Nenhum participante cadastrado ainda.'}</li>`;
+ $('#pAcoes').innerHTML=S.pessoas.length?`<button class="sm ${S.conf==='pessoas'?'red':'ghost'}" data-act="limpap">${S.conf==='pessoas'?`Confirmar: apagar os ${S.pessoas.length} nomes`:'Apagar lista de participantes'}</button>`:''}
+function opcoesGan(atual){const ns=S.pessoas.slice();if(atual&&!ns.includes(atual))ns.unshift(atual);return `<option value="">${S.pessoas.length?'Escolha quem ganhou':'—'}</option>`+ns.map(n=>`<option value="${esc(n)}" ${n===atual?'selected':''}>${esc(n)}</option>`).join('')}
+$('#pForm').addEventListener('submit',e=>{e.preventDefault();const novos=$('#pNomes').value.split(/\n|;/).map(s=>s.trim().replace(/\s+/g,' ').slice(0,80)).filter(Boolean);if(!novos.length)return;
+ const tem=new Set(S.pessoas.map(n=>n.toLowerCase()));let c=0;novos.forEach(n=>{if(!tem.has(n.toLowerCase())){S.pessoas.push(n);tem.add(n.toLowerCase());c++}});
+ $('#pNomes').value='';salvaPessoas();rPessoas();aviso(c?`${c} participante(s) adicionado(s).`:'Esses nomes já estavam na lista.');$('#pNomes').focus()});
+$('#pBusca').addEventListener('input',e=>{S.pBusca=e.target.value;rPessoas()});
+
+/* voz */
+const LETRA={B:'Bê',I:'I',N:'Ene',G:'Gê',O:'Ó'},DIG=['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove'];
+let ttsPt=false;
+function vozesNav(){try{return 'speechSynthesis' in window?speechSynthesis.getVoices().filter(v=>/^pt[-_]BR$/i.test(v.lang)||(/^pt$/i.test(v.lang)&&/bras|brazil/i.test(v.name))):[]}catch(_){return[]}}
+function nomeVoz(v){let n=v.name.replace(/\s*[-–(]\s*Portugu[eê]se?\s*\(?(Brazil|Brasil)\)?\)?/ig,'').replace(/^(Microsoft|Google|Apple)\s+/i,'').replace(/\s*Online\s*\(Natural\)/i,' (natural)').trim();
+ if(/^portugu[eê]s do brasil$/i.test(n)||!n)n='Google';return n}
+function opcoesVoz(){const vs=vozesNav(),o=vs.map(v=>({v:'nav:'+v.voiceURI,t:nomeVoz(v)+(/natural|online/i.test(v.name)?'':'')}));
+ const vistos={};o.forEach(x=>{vistos[x.t]=(vistos[x.t]||0)+1;if(vistos[x.t]>1)x.t+=' '+vistos[x.t]});
+ return o}
+function vozAtual(){const o=opcoesVoz();return(o.find(x=>x.v===vozEsc)||o[0]||{v:''}).v}
+const podeFalar=()=>opcoesVoz().length>0;
+function falaTxt(txt){const sel=vozAtual();if(!sel)return;
+ if(sel.startsWith('claude:')){tts.speak(txt,{voice:sel.slice(7),language:'pt-BR',rate:.9}).catch(e=>{const c=e&&e.code;if(c==='not_granted'||c==='unavailable'){vozBloq=true;rSorteio();aviso('A voz do Claude foi desligada para esta página. Escolha uma voz do navegador.')}else if(c==='rate_limited')aviso('Muitas falas seguidas. Espere um pouco.');else if(c==='no_gesture')aviso('Toque de novo para ouvir.')});return}
+ try{speechSynthesis.cancel();const v=vozesNav().find(v=>'nav:'+v.voiceURI===sel),u=new SpeechSynthesisUtterance(txt);u.lang='pt-BR';if(v)u.voice=v;u.rate=.9;speechSynthesis.speak(u)}catch(_){}}
+function fala(n){if(!voz)return;const L='BINGO'[Math.floor((n-1)/15)];falaTxt(`${LETRA[L]}, ${n}.`+(n>9?` ${String(n).split('').map(d=>DIG[+d]).join(', ')}.`:''))}
+try{speechSynthesis.addEventListener('voiceschanged',()=>{if(S.tab==='sorteio'&&document.activeElement?.id!=='vozSel')rSorteio()})}catch(_){}
+document.addEventListener('change',e=>{if(e.target.id==='vozSel'){vozEsc=e.target.value;try{localStorage.setItem('bingoVozEsc',vozEsc)}catch(_){}}});
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tab){S.tab=b.dataset.tab;render();return}
+ const act=b.dataset.act,id=b.dataset.id;if(!act)return;
+ if(!['excluir','limpar','excluirsel','limpap','zerar'].includes(act))S.conf=null;
+ const uni=()=>unidades().find(u=>u.key===b.dataset.k);
+ if(act==='filtro'){S.filtro=b.dataset.f;rLista()}
+ else if(act==='aplicar')aplicar(planejar().acts)
+ else if(act==='versug'){S.verSug=true;rConta()}
+ else if(act==='fechasug'){S.verSug=false;rConta()}
+ else if(act==='tipo'){const u=uni();if(!u)return;const nt=u.tipo==='cheia'?'linha':'cheia';u.itens.forEach(x=>{x.tipo=nt;salvaBrinde(x)});render()}
+ else if(act==='desfaz'){const u=uni();if(!u)return;u.itens.forEach(x=>{x.kit='';salvaBrinde(x)});S.selec.delete(u.key);render()}
+ else if(act==='juntar'){const us=unidades().filter(u=>S.selec.has(u.key));if(us.length<2)return;const kid=novoId();us.flatMap(u=>u.itens).forEach(x=>{x.kit=kid;x.tipo=b.dataset.t;salvaBrinde(x)});S.selec.clear();render();aviso(`Kit de ${TIPO[b.dataset.t].toLowerCase()} criado.`)}
+ else if(act==='limpasel'){S.selec.clear();rLista()}
+ else if(act==='todos'){const vs=S.visiveis||[],todos=vs.length&&vs.every(k=>S.selec.has(k));vs.forEach(k=>todos?S.selec.delete(k):S.selec.add(k));rLista()}
+ else if(act==='excluirsel'){if(S.conf!=='sel'){S.conf='sel';rLista();return}S.conf=null;const alvo=S.brindes.filter(b=>S.selec.has(b.kit?'k:'+b.kit:b.id)),ids=new Set(alvo.map(b=>b.id));
+  S.brindes=S.brindes.filter(b=>!ids.has(b.id));alvo.forEach(b=>apaga('brindes/'+b.id));alvo.forEach(b=>liberaFoto(b.foto));S.selec.clear();render();aviso(`${alvo.length} brinde(s) excluído(s).`)}
+ else if(act==='foto'){const x=byId[id];if(x)abreFoto(x.foto,x.nome)}
+ else if(act==='editar'){const x=byId[id];if(!x)return;abreModal(x)}
+ else if(act==='dup'){const x=byId[id];if(!x)return;const n={...x,id:novoId(),kit:'',criadoEm:Date.now(),criadoNome:meuNome()||x.criadoNome||''};S.brindes.push(n);salvaBrinde(n);render();aviso('Brinde duplicado.')}
+ else if(act==='excluir'){if(S.conf!==id){S.conf=id;rLista();return}S.conf=null;const fo=byId[id]&&byId[id].foto;S.brindes=S.brindes.filter(x=>x.id!==id);apaga('brindes/'+id);liberaFoto(fo);render()}
+ else if(act==='prev'||act==='next')setSorteio({atual:Math.max(1,(S.sorteio.atual||1)+(act==='next'?1:-1))})
+ else if(act==='nova')setSorteio({atual:(S.sorteio.atual||1)+1,bolas:[]})
+ else if(act==='sortear')pedeNome(b.dataset.t)
+ else if(act==='tirap'){S.pessoas=S.pessoas.filter(n=>n!==b.dataset.n);salvaPessoas();rPessoas()}
+ else if(act==='limpap'){if(S.conf!=='pessoas'){S.conf='pessoas';rPessoas();return}S.conf=null;S.pessoas=[];salvaPessoas();rPessoas()}
+ else if(act==='zerar'){if(S.conf!=='zerar'){S.conf='zerar';rSorteio();return}S.conf=null;setSorteio({atual:1,entregas:[],bolas:[]});aviso('Sorteio zerado. Todos os brindes voltaram para o sorteio.')}
+ else if(act==='som'){som=!som;try{localStorage.setItem('bingoSom',som?'1':'0')}catch(_){}rSorteio()}
+ else if(act==='desfazer')setSorteio({entregas:(S.sorteio.entregas||[]).filter(x=>x.id!==b.dataset.e)})
+ else if(act==='bola'){const bs=S.sorteio.bolas||[],r=[];for(let n=1;n<=75;n++)if(!bs.includes(n))r.push(n);if(!r.length)return;const n=r[Math.floor(Math.random()*r.length)];fala(n);setSorteio({bolas:[...bs,n]})}
+ else if(act==='testar')falaTxt('Bê, 7. Gê, 52. Cinco, dois.')
+ else if(act==='repetir'){const bs=S.sorteio.bolas||[];if(bs.length)fala(bs[bs.length-1])}
+ else if(act==='voz'){voz=!voz;try{localStorage.setItem('bingoVoz',voz?'1':'0')}catch(_){}if(!voz){if(tts)tts.stop().catch(()=>{});else try{speechSynthesis.cancel()}catch(_){}}rSorteio()}
+ else if(act==='limpar'){if(S.conf!=='bolas'){S.conf='bolas';b.textContent='Confirmar limpeza';b.classList.add('red');return}S.conf=null;setSorteio({bolas:[]})}
+});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset&&t.dataset.sel){t.checked?S.selec.add(t.dataset.sel):S.selec.delete(t.dataset.sel);rLista();return}
+ if(t.dataset&&t.dataset.gan){const en=(S.sorteio.entregas||[]).map(x=>x.id===t.dataset.gan?{...x,ganhador:t.value.trim().slice(0,80)}:x);S.sorteio={...S.sorteio,entregas:en};salva('evento/sorteio',S.sorteio);return}
+ if(['cPart','cLin','cSob'].includes(t.id)){const n=(s,mn,mx,d)=>{const v=parseInt($(s).value);return isNaN(v)?d:Math.max(mn,Math.min(mx,v))};
+  const nv={partidas:n('#cPart',1,99,10),linhasPor:n('#cLin',0,20,3),sobra:n('#cSob',0,200,10)};if(JSON.stringify(nv)===JSON.stringify(S.cfg))return;S.cfg=nv;S.verSug=false;salva('evento/config',S.cfg);render()}});
+$('#busca').addEventListener('input',e=>{S.busca=e.target.value;rLista()});
+
+/* fotos e formulário */
+async function reduz(file,max=1280,q=.85){try{const bm=await createImageBitmap(file,{imageOrientation:'from-image'});const s=Math.min(1,max/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',q))}catch(_){return file}}
+function mostraPrev(){const p=$('#fPrev');if(fPrev){p.src=fPrev;p.hidden=false}else if(fAtual&&!fRemover){const id=fAtual;p.hidden=false;fotoSrc(id).then(u=>{if(fAtual===id&&!fPrev&&u)p.src=u})}else{p.hidden=true;p.removeAttribute('src')}
+ const tem=!p.hidden;$('#fRem').hidden=!tem&&!fEnv;$('#fUp').firstChild.textContent=tem?'Trocar foto':'Adicionar foto'}
+function estadoBtn(){const b=$('#fBtn');b.disabled=fEnv;b.textContent=fEnv?'Aguarde a foto…':(S.editId?'Salvar alterações':'Salvar brinde');$('#fUp').style.opacity=fEnv?.5:1;$('#fFoto').disabled=fEnv}
+function descarta(){if(fSub){const x=fSub;fSub='';liberaFoto(x)}if(fPrev){URL.revokeObjectURL(fPrev);fPrev=null}}
+function abreFoto(id,txt){if(!okId(id))return;$('#lbxImg').removeAttribute('src');fotoSrc(id).then(u=>{if(u)$('#lbxImg').src=u});$('#lbxImg').alt=txt||'';$('#lbxTxt').textContent=txt||'';$('#lbx').hidden=false;$('#lbxX').focus()}
+const MSG={'permission-denied':'Sua conta não tem permissão para enviar fotos.',unsupported_type:'Formato de foto não aceito. Use JPG, PNG ou WebP.',too_large:'A foto é grande demais.',quota_or_state:'O espaço para fotos acabou.',rate_limited:'Muitos envios seguidos. Espere um pouco.'};
+$('#fFoto').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!db||!editor)return;
+ if(f.size>40*1024*1024){aviso('Foto muito grande. Escolha uma de até 40 MB.');return}
+ const tok=++fTok;descarta();fEnv=true;estadoBtn();$('#fInfo').textContent='Preparando foto…';
+ const b=await reduz(f,900,.72);if(tok!==fTok)return;
+ if(b.size>20*1024*1024){aviso('A foto passou de 20 MB mesmo reduzida.');fEnv=false;estadoBtn();$('#fInfo').textContent='';mostraPrev();return}
+ fPrev=URL.createObjectURL(b);mostraPrev();$('#fInfo').textContent='Enviando foto…';
+ try{const url=await new Promise((ok,er)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=er;r.readAsDataURL(b)});if(!/^data:image\/(jpeg|png|webp);base64,/.test(url))throw{code:'unsupported_type'};if(url.length>900000)throw{code:'too_large'};const id=novoId();await db.doc('fotos/'+id).set({data:url,criadoEm:Date.now()});fotoCache[id]=url;if(tok!==fTok){liberaFoto(id);return}fSub=id;$('#fInfo').textContent='Foto carregada.'}
+ catch(err){if(tok!==fTok)return;aviso(MSG[err&&err.code]||'Não foi possível enviar a foto. Tente de novo.');if(fPrev){URL.revokeObjectURL(fPrev);fPrev=null}$('#fInfo').textContent=''}
+ fEnv=false;estadoBtn();mostraPrev()});
+$('#fRem').addEventListener('click',()=>{fTok++;const nova=fPrev||fSub||fEnv;fEnv=false;descarta();if(!nova)fRemover=true;$('#fInfo').textContent='';estadoBtn();mostraPrev()});
+$('#lbxX').addEventListener('click',()=>$('#lbx').hidden=true);
+$('#lbx').addEventListener('click',e=>{if(e.target.id==='lbx')$('#lbx').hidden=true});
+function abreModal(x){limpaForm();if(x){S.editId=x.id;fAtual=okId(x.foto)?x.foto:'';$('#fNome').value=x.nome;$('#fValor').value=+x.valor>0?x.valor:'';document.querySelector(`input[name=fTipo][value=${x.tipo==='cheia'?'cheia':'linha'}]`).checked=true}
+ $('#mTit').textContent=x?'Editar brinde':'Novo brinde';mostraPrev();estadoBtn();$('#modal').hidden=false;setTimeout(()=>$('#fNome').focus(),30)}
+function fechaModal(){fTok++;fEnv=false;descarta();limpaForm();$('#modal').hidden=true;$('#novo').focus()}
+function limpaForm(){S.editId=null;$('#form').reset();if(fPrev)URL.revokeObjectURL(fPrev);fPrev=null;fSub='';fAtual='';fRemover=false;$('#fInfo').textContent='';mostraPrev();estadoBtn()}
+$('#novo').addEventListener('click',()=>abreModal(null));
+const fechaGan=()=>{$('#mGan').hidden=true};
+$('#gX').addEventListener('click',fechaGan);$('#gCancel').addEventListener('click',fechaGan);
+$('#mGan').addEventListener('click',e=>{if(e.target.id==='mGan')fechaGan()});
+$('#gSel').addEventListener('change',()=>{gSelMuda();if($('#gSel').value==='__outro')$('#gNome').focus()});$('#gNome').addEventListener('input',gSelMuda);
+$('#gForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#gSel').value;if(!v)return;const nm=v==='__depois'?'':v==='__outro'?$('#gNome').value.trim().slice(0,80):v;if(v==='__outro'&&!nm)return;fechaGan();ac();sortearShow(tipoSort,nm)});
+$('#shOk').addEventListener('click',fechaShow);
+$('#fCancel').addEventListener('click',fechaModal);$('#mX').addEventListener('click',fechaModal);
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!fEnv)fechaModal()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#show').hidden){e.preventDefault();fechaShow();return}if(!$('#mGan').hidden){e.preventDefault();fechaGan();return}if(!$('#lbx').hidden){e.preventDefault();$('#lbx').hidden=true}else if(!$('#modal').hidden){e.preventDefault();fechaModal()}});
+$('#form').addEventListener('submit',e=>{e.preventDefault();const nome=$('#fNome').value.trim();if(!nome||fEnv)return;
+ const atual=S.editId&&byId[S.editId],antiga=atual&&okId(atual.foto)?atual.foto:'';const foto=fSub||(fRemover?'':antiga);
+ const dados={nome:nome.slice(0,120),doador:atual?atual.doador||'':'',valor:Math.max(0,parseFloat($('#fValor').value)||0),tipo:document.querySelector('input[name=fTipo]:checked').value,foto};
+ if(atual){const x={...atual,...dados};if(x.kit&&x.tipo!==atual.tipo)S.brindes.filter(b=>b.kit===x.kit&&b.id!==x.id).forEach(b=>{b.tipo=x.tipo;salvaBrinde(b)});S.brindes=S.brindes.map(b=>b.id===x.id?x:b);salvaBrinde(x);aviso('Brinde atualizado.')}
+ else{const x={id:novoId(),...dados,kit:'',criadoEm:Date.now(),criadoNome:meuNome()};S.brindes.push(x);salvaBrinde(x);aviso(`"${x.nome}" cadastrado como ${TIPO[x.tipo].toLowerCase()}.`)}
+ fSub='';if(antiga&&antiga!==foto)setTimeout(()=>liberaFoto(antiga),0);fechaModal();render()});
+
+const ban=t=>{const b=$('#banner');b.textContent=t||'';b.hidden=!t};
+render();
+/* ===== Firebase ===== */
+function meuNome(){return usuario?String(usuario.displayName||'').split(' ')[0].slice(0,40):''}
+function rContaBar(){const c=$('#contaBar');if(!auth){c.innerHTML='';return}
+ c.innerHTML=usuario?`<span>${esc(usuario.email||'')}${editor?' · pode editar':' · só visualização'}</span><button data-act="sair">Sair</button>`:`<button data-act="entrar">Entrar para editar</button>`}
+function aplicaAcesso(){const em=(usuario&&usuario.email||'').toLowerCase();editor=!!(usuario&&usuario.emailVerified&&(em===DONO_EMAIL.toLowerCase()||editores.includes(em)));
+ document.body.classList.toggle('leitura',!editor);if(!editor&&S.tab==='pessoas')S.tab='brindes';
+ $('#acesso').hidden=!(usuario&&em===DONO_EMAIL.toLowerCase());if(!$('#acesso').hidden&&document.activeElement!==$('#aEmails'))$('#aEmails').value=editores.join('\n');
+ if(editor&&!unsubPart)unsubPart=db.doc('evento/participantes').onSnapshot(d=>{const x=d.exists?d.data():null;S.pessoas=x&&Array.isArray(x.nomes)?ordena([...new Set(x.nomes.filter(n=>typeof n==='string').map(n=>n.trim().slice(0,80)).filter(Boolean))]):[];rPessoas()},()=>{});
+ if(!editor&&unsubPart){unsubPart();unsubPart=null;S.pessoas=[]}
+ if(!usuario)ban('');else if(!editor)ban('Você está vendo o bingo, mas não pode editar. Peça ao organizador para incluir o seu e-mail na lista de quem pode editar.');else ban('');
+ rContaBar();render()}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!auth)return;
+ if(b.dataset.act==='entrar'){const p=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}catch(err){if(err&&/popup/.test(err.code||''))auth.signInWithRedirect(p);else if(err&&err.code!=='auth/cancelled-popup-request')aviso('Não foi possível entrar. '+(err.code==='auth/unauthorized-domain'?'Este endereço não está autorizado no Firebase (veja o guia).':'Tente de novo.'))}}
+ if(b.dataset.act==='sair')auth.signOut()});
+$('#aForm').addEventListener('submit',e=>{e.preventDefault();const l=[...new Set($('#aEmails').value.split(/[\s,;]+/).map(s=>s.trim().toLowerCase()).filter(s=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)))].slice(0,200);
+ db.doc('config/acesso').set({editores:l}).then(()=>aviso(`Acesso salvo para ${l.length} pessoa(s).`)).catch(falha)});
+const configOk=typeof FIREBASE_CONFIG==='object'&&FIREBASE_CONFIG.apiKey&&!/COLE/.test(FIREBASE_CONFIG.apiKey)&&window.firebase;
+if(!configOk){ban('Modo de demonstração: o Firebase ainda não foi configurado neste arquivo (veja o guia LEIA-ME). Nada fica salvo.');document.body.classList.remove('leitura');editor=true;$('#fotoRow').hidden=true}
+else{
+ firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();auth=firebase.auth();
+ $('#fotoRow').hidden=false;document.body.classList.add('leitura');rSorteio();rContaBar();
+ const lento=setTimeout(()=>ban('Ainda conectando aos dados…'),10000);let ok=false;const pronto=s=>{if(!ok&&s&&!s.metadata.fromCache){ok=true;clearTimeout(lento);if($('#banner').textContent.startsWith('Ainda'))ban('')}};
+ let unsubAcesso=null;
+ auth.onAuthStateChanged(u=>{usuario=u;if(unsubAcesso){unsubAcesso();unsubAcesso=null}editores=[];
+  if(u)unsubAcesso=db.doc('config/acesso').onSnapshot(d=>{const x=d.exists?d.data():null;editores=x&&Array.isArray(x.editores)?x.editores.filter(s=>typeof s==='string').map(s=>s.toLowerCase()):[];aplicaAcesso()},()=>aplicaAcesso());
+  aplicaAcesso()});
+ db.collection('brindes').onSnapshot(s=>{pronto(s);S.brindes=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,nome:String(x.nome||'Sem nome'),doador:String(x.doador||''),valor:+x.valor||0,tipo:x.tipo==='cheia'?'cheia':'linha',kit:okKit(x.kit)?x.kit:'',foto:okId(x.foto)?x.foto:'',criadoEm:+x.criadoEm||0,criadoNome:typeof x.criadoNome==='string'?x.criadoNome.slice(0,40):''}});render()},e=>{clearTimeout(lento);ban('Não foi possível carregar os brindes. Confira as regras do Firestore (veja o guia).')});
+ db.doc('evento/config').onSnapshot(d=>{pronto(d);if(d.exists){const x=d.data(),n=(v,mn,mx,df)=>{v=parseInt(v);return isNaN(v)?df:Math.max(mn,Math.min(mx,v))};S.cfg={partidas:n(x.partidas,1,99,10),linhasPor:n(x.linhasPor,0,20,3),sobra:n(x.sobra,0,200,10)}}render()},()=>{});
+ db.doc('evento/sorteio').onSnapshot(d=>{pronto(d);if(d.exists&&!S.anim){const x=d.data();S.sorteio={atual:Math.max(1,+x.atual||1),entregas:Array.isArray(x.entregas)?x.entregas.filter(e=>e&&typeof e==='object').map(e=>({id:String(e.id||novoId()),partida:Math.max(1,+e.partida||1),tipo:e.tipo==='cheia'?'cheia':'linha',ids:Array.isArray(e.ids)?e.ids.map(String):[],ganhador:String(e.ganhador||'')})):[],bolas:Array.isArray(x.bolas)?x.bolas.map(Number).filter(n=>n>=1&&n<=75):[]}}render()},()=>{});
+}
+}
+</script>
+</body></html>
