@@ -1,2 +1,79 @@
 # bingo-ishihara
-Arquivo de brindes e sorteio para o natal
+Arquivo de brindes e sorteio para o natal.
+
+Endereço da página (depois de ativar o GitHub Pages): https://lushine97.github.io/bingo-ishihara/
+
+Esta versão funciona fora do Claude: os dados ficam no Firebase (do Google) e a página fica no GitHub Pages.
+
+- **Qualquer pessoa com o link** vê os brindes, as fotos e o sorteio ao vivo, sem precisar de conta.
+- **Só quem você autorizar** (pelo e-mail Google) cadastra brindes, mexe nos participantes e faz o sorteio.
+- A lista de participantes só aparece para quem pode editar.
+- As fotos ficam guardadas no próprio banco de dados (reduzidas), para não precisar do plano pago.
+- A voz usa as vozes do navegador: no computador, use o Chrome ou o Edge, que já trazem vozes do Brasil.
+
+Arquivos: `index.html` (a página), `firestore.rules` (as regras de acesso) e este guia.
+
+---
+
+## 1. Criar o projeto no Firebase
+
+1. Acesse **console.firebase.google.com** e entre com a sua conta Google.
+2. Clique em **Criar um projeto** (ou *Add project*), dê um nome, por exemplo `bingo-natal`. Pode desativar o Google Analytics.
+3. Na tela do projeto, clique no ícone **`</>` (Web)** para adicionar um app da Web. Dê um nome qualquer e **não** marque o Firebase Hosting.
+4. Vai aparecer um trecho com `const firebaseConfig = { ... }`. Deixe essa tela aberta: você vai copiar `apiKey`, `authDomain`, `projectId` e `appId`.
+
+## 2. Ligar o login com Google
+
+1. No menu da esquerda: **Criação (Build) → Authentication → Vamos começar**.
+2. Em **Método de login**, escolha **Google**, ative, escolha o seu e-mail de suporte e salve.
+
+## 3. Criar o banco de dados
+
+1. No menu: **Criação → Firestore Database → Criar banco de dados**.
+2. Escolha a região **southamerica-east1 (São Paulo)** e o **modo de produção**.
+3. Abra a aba **Regras**, apague tudo e cole o conteúdo do arquivo `firestore.rules`.
+4. Nas regras, troque `seu-email@gmail.com` pelo **seu** e-mail Google e clique em **Publicar**.
+
+## 4. Preencher o index.html
+
+Abra o `index.html` aqui no GitHub e clique no lápis (Edit). Perto do começo do código, procure por `CONFIGURAÇÃO` e preencha:
+
+```js
+const FIREBASE_CONFIG = {
+  apiKey: "...",        // copiado do passo 1
+  authDomain: "...",
+  projectId: "...",
+  appId: "..."
+};
+const DONO_EMAIL = "seu-email@gmail.com"; // o mesmo das regras
+```
+
+Clique em **Commit changes** para salvar. Essas chaves podem ficar públicas no GitHub: quem protege os dados são as regras do passo 3.
+
+## 5. Publicar no GitHub Pages
+
+1. Neste repositório, vá em **Settings → Pages**.
+2. Em *Source*, escolha **Deploy from a branch**, branch **main**, pasta **/ (root)** e salve.
+3. Em 1 ou 2 minutos a página fica no ar em `https://lushine97.github.io/bingo-ishihara/`.
+
+## 6. Autorizar o endereço no Firebase
+
+1. No Firebase: **Authentication → Configurações (Settings) → Domínios autorizados**.
+2. Clique em **Adicionar domínio** e coloque `lushine97.github.io` (sem `https://` e sem o nome do repositório).
+
+## 7. Usar
+
+1. Abra o endereço do GitHub Pages e toque em **Entrar para editar** (no topo), com o seu e-mail.
+2. Na aba **Participantes**, no fim, tem a parte **Quem pode editar**: coloque o e-mail Google de cada ajudante, um por linha, e salve.
+3. Mande o link para todo mundo. Quem não estiver na lista vê tudo, mas não edita.
+
+---
+
+## Dúvidas comuns
+
+- **"Este endereço não está autorizado"** ao entrar: falta o passo 6.
+- **"Não foi possível carregar os brindes"**: confira se as regras do passo 3 foram publicadas.
+- **Entrei, mas aparece "só visualização"**: o e-mail precisa estar igual nas regras e no `DONO_EMAIL` (para você) ou na lista "Quem pode editar" (para os ajudantes).
+- **Custo**: o plano gratuito do Firebase (Spark) sobra para um bingo de família ou empresa.
+- **Os brindes cadastrados no Claude** não passam automaticamente para esta versão: é preciso cadastrá-los de novo aqui.
+- **Para mudar algo depois**: edite o `index.html` no GitHub (ícone de lápis) e salve. A página atualiza em 1 ou 2 minutos.
