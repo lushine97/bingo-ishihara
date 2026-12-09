@@ -496,7 +496,13 @@ $('#busca').addEventListener('input',e=>{S.busca=e.target.value;rLista()});
 /* fotos e formulário */
 async function abreImg(file){try{return await createImageBitmap(file,{imageOrientation:'from-image'})}catch(_){}try{return await createImageBitmap(file)}catch(_){}
  const u=URL.createObjectURL(file);try{const im=new Image();im.decoding='async';await new Promise((ok,er)=>{im.onload=ok;im.onerror=er;im.src=u});if(im.decode)await im.decode().catch(()=>{});return im}catch(_){throw{code:'decode'}}finally{setTimeout(()=>URL.revokeObjectURL(u),1000)}}
-async function reduz(file,max=1280,q=.85){const bm=await abreImg(file),w=bm.naturalWidth||bm.width,h=bm.naturalHeight||bm.height;if(!w||!h)throw{code:'decode'};
+async function ehHeif(file){if(/hei[cf]/i.test(file.type)||/\.(heic|heif)$/i.test(file.name||''))return true;
+ try{const h=new Uint8Array(await file.slice(0,12).arrayBuffer()),t=String.fromCharCode(...h.slice(4,8)),m=String.fromCharCode(...h.slice(8,12));return t==='ftyp'&&/^(heic|heix|hevc|hevx|heim|heis|mif1|msf1)$/.test(m)}catch(_){return false}}
+let heicLib=null;
+function carregaHeic(){if(window.heic2any)return Promise.resolve(window.heic2any);if(!heicLib)heicLib=new Promise((ok,er)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';sc.onload=()=>window.heic2any?ok(window.heic2any):er({code:'heif'});sc.onerror=()=>{heicLib=null;sc.remove();er({code:'heif'})};document.head.appendChild(sc)});return heicLib}
+async function deHeif(file){const conv=await carregaHeic();try{const r=await conv({blob:file,toType:'image/jpeg',quality:.9});return Array.isArray(r)?r[0]:r}catch(_){throw{code:'heif'}}}
+async function reduz(file,max=1280,q=.85){let bm;try{bm=await abreImg(file)}catch(err){if(!(await ehHeif(file)))throw err;const i=$('#fInfo');if(i)i.textContent='Convertendo foto HEIF… pode levar alguns segundos.';bm=await abreImg(await deHeif(file))}
+ const w=bm.naturalWidth||bm.width,h=bm.naturalHeight||bm.height;if(!w||!h)throw{code:'decode'};
  let m=max,b=null;for(let i=0;i<6;i++){const s=Math.min(1,m/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);
   b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(!b)throw{code:'decode'};if(b.size*4/3<880000)break;m=Math.round(m*.8);q=Math.max(.5,q-.08)}
  if(bm.close)bm.close();return b}
@@ -505,11 +511,11 @@ function mostraPrev(){const p=$('#fPrev');if(fPrev){p.src=fPrev;p.hidden=false}e
 function estadoBtn(){const b=$('#fBtn');b.disabled=fEnv;b.textContent=fEnv?'Aguarde a foto…':(S.editId?'Salvar alterações':'Salvar brinde');$('#fUp').style.opacity=$('#fCamUp').style.opacity=fEnv?.5:1;$('#fFoto').disabled=$('#fCam').disabled=fEnv}
 function descarta(){if(fSub){const x=fSub;fSub='';liberaFoto(x)}if(fPrev){URL.revokeObjectURL(fPrev);fPrev=null}}
 function abreFoto(id,txt){if(!okId(id))return;$('#lbxImg').removeAttribute('src');fotoSrc(id).then(u=>{if(u)$('#lbxImg').src=u});$('#lbxImg').alt=txt||'';$('#lbxTxt').textContent=txt||'';$('#lbx').hidden=false;$('#lbxX').focus()}
-const MSG={'permission-denied':'Sua conta não tem permissão para enviar fotos.',unsupported_type:'Formato de foto não aceito. Use JPG, PNG ou WebP.',decode:'Não consegui abrir essa foto neste navegador. Tente usar "Tirar foto" ou escolher outra imagem.',too_large:'A foto é grande demais.',quota_or_state:'O espaço para fotos acabou.',rate_limited:'Muitos envios seguidos. Espere um pouco.'};
+const MSG={'permission-denied':'Sua conta não tem permissão para enviar fotos.',unsupported_type:'Formato de foto não aceito. Use JPG, PNG ou WebP.',heif:'Não consegui converter essa foto HEIF. Confira a internet e tente de novo, ou use "Tirar foto".',decode:'Não consegui abrir essa foto neste navegador. Tente usar "Tirar foto" ou escolher outra imagem.',too_large:'A foto é grande demais.',quota_or_state:'O espaço para fotos acabou.',rate_limited:'Muitos envios seguidos. Espere um pouco.'};
 async function recebeFoto(e){const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!db||!editor)return;
  if(f.size>40*1024*1024){aviso('Foto muito grande. Escolha uma de até 40 MB.');return}
  const tok=++fTok;descarta();fEnv=true;estadoBtn();$('#fInfo').textContent='Preparando foto…';
- let b;try{b=await reduz(f,900,.72)}catch(err){if(tok!==fTok)return;aviso(MSG.decode);fEnv=false;estadoBtn();$('#fInfo').textContent='';mostraPrev();return}if(tok!==fTok)return;
+ let b;try{b=await reduz(f,900,.72)}catch(err){if(tok!==fTok)return;aviso(MSG[err&&err.code]||MSG.decode);fEnv=false;estadoBtn();$('#fInfo').textContent='';mostraPrev();return}if(tok!==fTok)return;
  fPrev=URL.createObjectURL(b);mostraPrev();$('#fInfo').textContent='Enviando foto…';
  try{const url=await new Promise((ok,er)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=er;r.readAsDataURL(b)});if(!/^data:image\/(jpeg|png|webp);base64,/.test(url))throw{code:'unsupported_type'};if(url.length>900000)throw{code:'too_large'};const id=novoId();await db.doc('fotos/'+id).set({data:url,criadoEm:Date.now()});fotoCache[id]=url;if(tok!==fTok){liberaFoto(id);return}fSub=id;$('#fInfo').textContent='Foto carregada.'}
  catch(err){if(tok!==fTok)return;aviso(MSG[err&&err.code]||'Não foi possível enviar a foto. Tente de novo.');if(fPrev){URL.revokeObjectURL(fPrev);fPrev=null}$('#fInfo').textContent=''}
