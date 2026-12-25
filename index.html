@@ -195,16 +195,45 @@ textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .conta-bar{max-width:980px;margin:0 auto;display:flex;justify-content:flex-end;gap:10px;align-items:center;flex-wrap:wrap;position:relative;color:#d4ecdf;font-size:14px}
 .conta-bar button{background:#fff;color:#0f5a3c;min-height:38px;font-size:14px}
 body.leitura #novo,body.leitura .chk,body.leitura .selbar,body.leitura [data-act=tipo],body.leitura [data-act=editar],body.leitura [data-act=dup],body.leitura [data-act=excluir],body.leitura [data-act=desfaz],body.leitura [data-act=aplicar],body.leitura [data-act=versug],body.leitura [data-act=todos],
-body.leitura [data-act=sortear],body.leitura [data-act=bola],body.leitura [data-act=limpar],body.leitura [data-act=nova],body.leitura [data-act=zerar],body.leitura [data-act=desfazer],body.leitura [data-act=prev],body.leitura [data-act=next],body.leitura [data-tab=pessoas],body.leitura .resta,body.leitura .voz{display:none!important}
+body.leitura [data-act=sortear],body.leitura [data-act=bola],body.leitura [data-act=limpar],body.leitura [data-act=nova],body.leitura [data-act=zerar],body.leitura [data-act=desfazer],body.leitura [data-act=prev],body.leitura [data-act=next],body.leitura .resta,body.leitura .voz{display:none!important}
 body.leitura .cfg input{pointer-events:none;background:var(--soft)}body.leitura .prize select{pointer-events:none;appearance:none}
 body.leitura .drawbtns{display:none}
 .acesso{margin-top:18px}
+body.semconta [data-tab=pessoas],body.leitura #pForm,body.leitura [data-act=tirap],body.leitura [data-act=limpap]{display:none!important}
+nav{overflow-x:auto;scrollbar-width:none}nav button{flex:1 0 auto}
+.anos{max-width:980px;margin:0 auto 14px;display:flex;gap:8px;flex-wrap:wrap;position:relative}
+.anos button{min-height:40px;background:rgba(255,255,255,.14);color:#fff;font-size:15px}.anos button[aria-pressed=true]{background:var(--yel);color:#2a1d00}
+.anos .mais{background:transparent;border:1.5px dashed rgba(255,255,255,.6)}
+#edInfo b{color:#fff}
+.edbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}.edbar span{flex:1 1 220px;color:var(--mut);font-size:15px}
+.check{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px}.check input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--blue)}
+.sheet form.umcol{grid-template-columns:1fr}
+.rkcols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:start}
+.rkcols h2{margin:0 0 4px}
+.rk li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.rk li:last-child{border:0}.rk small{display:block;color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.pos{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--soft)}
+.pos.p1{background:#e8b33a;color:#2a1d00}.pos.p2{background:#c9d2d6;color:#1c2529}.pos.p3{background:#c98850;color:#2a1400}
+.rk .qt{font-weight:800;font-size:26px;line-height:1;text-align:right}.rk .qt small{font-size:12px;font-weight:500}
+.az li{padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.az li:last-child{border:0}.az small{color:var(--mut)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:18px}
+.mid{display:grid;gap:6px;align-content:start}
+.mid .ab{position:relative;padding:0;border-radius:14px;overflow:hidden;aspect-ratio:1;width:100%;display:grid;place-items:center;background:var(--soft)}
+.mid .ab img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mid .play{position:relative;width:56px;height:56px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:22px;padding-left:4px}
+.mid p{margin:0;font-size:14px;overflow-wrap:anywhere}
+.vform{display:grid;grid-template-columns:2fr 1.4fr auto;gap:10px;align-items:end;margin-top:16px}
+.lbx iframe{width:min(900px,92vw);aspect-ratio:16/9;max-height:76vh;border:0;border-radius:16px;background:#000}
+.lbx .lnav{display:flex;gap:10px}
+@media(max-width:700px){.rkcols,.vform{grid-template-columns:1fr}}
+@media(max-width:600px){nav{gap:4px}nav button{font-size:14px;padding:0 9px}.gal{grid-template-columns:1fr 1fr}}
 </style></head><body>
-<header><div class="conta-bar" id="contaBar"></div><div class="in"><div><h1>Bingo de Natal</h1><p>Cadastre os brindes, confira se a conta fecha para as partidas e acompanhe o sorteio ao vivo.</p></div>
+<header><div class="conta-bar" id="contaBar"></div><div class="anos" id="anos" role="group" aria-label="Escolher o ano"></div><div class="in"><div><h1 id="titulo">Bingo de Natal</h1><p id="edInfo"></p></div>
 <svg class="balls" viewBox="0 0 330 100" role="img" aria-label="Enfeites de Natal com as letras B I N G O"><defs><radialGradient id="sh" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient></defs><g font-family="Rubik,sans-serif" font-weight="800" font-size="24" text-anchor="middle"><line x1="40" y1="0" x2="40" y2="26" stroke="#e8d9a8" stroke-width="1.5"/><g transform="translate(40 62)"><rect x="-8" y="-38" width="16" height="10" rx="2" fill="#e8b33a"/><circle cy="-40" r="4" fill="none" stroke="#e8b33a" stroke-width="2"/><circle r="29" fill="#c41e2e"/><circle r="29" fill="url(#sh)"/><path d="M-27 6 Q0 16 27 6" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none"/><text y="5" fill="#fff">B</text></g><line x1="103" y1="0" x2="103" y2="8" stroke="#e8d9a8" stroke-width="1.5"/><g transform="translate(103 44)"><rect x="-8" y="-38" width="16" height="10" rx="2" fill="#e8b33a"/><circle cy="-40" r="4" fill="none" stroke="#e8b33a" stroke-width="2"/><circle r="29" fill="#e8b33a"/><circle r="29" fill="url(#sh)"/><path d="M-27 6 Q0 16 27 6" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none"/><text y="5" fill="#2a1d00">I</text></g><line x1="166" y1="0" x2="166" y2="34" stroke="#e8d9a8" stroke-width="1.5"/><g transform="translate(166 70)"><rect x="-8" y="-38" width="16" height="10" rx="2" fill="#e8b33a"/><circle cy="-40" r="4" fill="none" stroke="#e8b33a" stroke-width="2"/><circle r="29" fill="#fff"/><circle r="29" fill="url(#sh)"/><path d="M-27 6 Q0 16 27 6" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none"/><text y="5" fill="#14261d">N</text></g><line x1="229" y1="0" x2="229" y2="12" stroke="#e8d9a8" stroke-width="1.5"/><g transform="translate(229 48)"><rect x="-8" y="-38" width="16" height="10" rx="2" fill="#e8b33a"/><circle cy="-40" r="4" fill="none" stroke="#e8b33a" stroke-width="2"/><circle r="29" fill="#2fa36b"/><circle r="29" fill="url(#sh)"/><path d="M-27 6 Q0 16 27 6" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none"/><text y="5" fill="#fff">G</text></g><line x1="292" y1="0" x2="292" y2="28" stroke="#e8d9a8" stroke-width="1.5"/><g transform="translate(292 64)"><rect x="-8" y="-38" width="16" height="10" rx="2" fill="#e8b33a"/><circle cy="-40" r="4" fill="none" stroke="#e8b33a" stroke-width="2"/><circle r="29" fill="#c41e2e"/><circle r="29" fill="url(#sh)"/><path d="M-27 6 Q0 16 27 6" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none"/><text y="5" fill="#fff">O</text></g></g></svg></div>
-<nav role="tablist"><button role="tab" data-tab="brindes" aria-selected="true">Brindes</button><button role="tab" data-tab="pessoas" aria-selected="false">Participantes</button><button role="tab" data-tab="sorteio" aria-selected="false">Sorteio</button></nav></header>
+<nav role="tablist"><button role="tab" data-tab="brindes" aria-selected="true">Brindes</button><button role="tab" data-tab="pessoas" aria-selected="false">Participantes</button><button role="tab" data-tab="sorteio" aria-selected="false">Sorteio</button><button role="tab" data-tab="ranking" aria-selected="false">Ranking</button><button role="tab" data-tab="fotos" aria-selected="false">Fotos</button></nav></header>
 <div class="banner" id="banner" hidden></div>
 <main>
+<div class="edbar" id="edbar" hidden></div>
 <section id="t-brindes">
  <div class="card conta">
   <div class="cfg">
@@ -228,6 +257,13 @@ body.leitura .drawbtns{display:none}
  <form id="aForm" class="pform"><textarea id="aEmails" rows="4" placeholder="ana@gmail.com&#10;joao@gmail.com"></textarea><button class="pri">Salvar acesso</button></form></div>
 </section>
 <section id="t-sorteio" hidden><div id="sorteio"></div></section>
+<section id="t-ranking" hidden><div id="ranking"></div></section>
+<section id="t-fotos" hidden>
+ <div class="card" id="fEnvio" hidden><h2 style="margin:0 0 6px">Adicionar fotos e vídeos</h2><p class="hint" style="margin:0 0 12px">Escolha várias fotos de uma vez. Quem tem o link do site consegue ver tudo o que está aqui.</p>
+  <label class="up" id="galUp">Escolher fotos<input type="file" id="galFotos" accept="image/*" multiple></label> <span class="hint" id="galInfo" role="status" style="margin:0 0 0 8px"></span>
+  <form id="vForm" class="vform"><label>Link do vídeo ou álbum<input id="vUrl" required maxlength="500" inputmode="url" placeholder="YouTube, Google Drive ou Google Fotos"></label><label>Legenda<input id="vLeg" maxlength="140" placeholder="Opcional"></label><button class="pri">Adicionar link</button></form></div>
+ <div id="galeria"></div>
+</section>
 </main>
 <div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTit"><div class="mhead"><h2 id="mTit">Novo brinde</h2><button type="button" class="sm ghost" id="mX">Fechar</button></div>
  <form class="add" id="form">
@@ -241,6 +277,11 @@ body.leitura .drawbtns{display:none}
   <div class="mfoot"><button type="button" class="ghost" id="fCancel">Cancelar</button><button class="pri" id="fBtn">Salvar brinde</button></div>
  </form>
 </div></div>
+<div class="modal" id="mEd" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="eTit"><div class="mhead"><h2 id="eTit">Novo ano</h2><button type="button" class="sm ghost" data-act="fechaed">Fechar</button></div>
+ <form class="add umcol" id="eForm"><label id="eAnoL">Ano<input id="eAno" type="number" min="2000" max="2100" required inputmode="numeric"></label>
+ <label>Data do bingo<input id="eData" type="date"></label><label>Local<input id="eLocal" maxlength="120" placeholder="Opcional"></label><label>Recado para os convidados<textarea id="eRecado" rows="2" maxlength="300" placeholder="Ex.: Cada família traz um prato e um brinde"></textarea></label>
+ <div id="eCopia" style="display:grid;gap:10px"><label class="check"><input type="checkbox" id="eCopP" checked><span id="eCopPT"></span></label><label class="check"><input type="checkbox" id="eCopC" checked><span id="eCopCT"></span></label></div>
+ <div class="mfoot"><button type="button" class="ghost" data-act="fechaed">Cancelar</button><button class="pri" id="eBtn">Criar ano</button></div></form></div></div>
 <div class="modal" id="mGan" hidden><div class="sheet" id="gSheet" role="dialog" aria-modal="true" aria-labelledby="gTit"><div class="mhead"><h2 id="gTit">Sortear brinde</h2><button type="button" class="sm ghost" id="gX">Fechar</button></div>
  <form id="gForm" class="add" style="grid-template-columns:1fr"><label>Quem ganhou?<select id="gSel"></select></label><label id="gOutroL" hidden>Nome<input id="gNome" maxlength="80" autocomplete="off" placeholder="Nome de quem bateu"></label><p class="hint" id="gHint" style="margin:0"></p>
  <div class="mfoot"><button type="button" class="ghost" id="gCancel">Cancelar</button><button class="pri" id="gGo">Sortear!</button></div></form></div></div>
@@ -248,7 +289,7 @@ body.leitura .drawbtns{display:none}
  <div class="stage" aria-live="polite"><p class="slbl" id="shTipo"></p><div class="rcard" id="rcard"><div class="rimg" id="rimg"></div><div class="rnome" id="rnome"></div></div>
  <div class="smsg" id="shMsg" hidden><h2 id="shTit"></h2><p id="shSub"></p></div><div class="btns" id="shBtns" hidden><button class="pri" id="shOk">Fechar</button></div></div></div>
 <div class="toast" id="toast" hidden role="status"></div>
-<div class="lbx" id="lbx" hidden><div><img id="lbxImg" alt=""><span id="lbxTxt"></span><button class="sm" id="lbxX">Fechar</button></div></div>
+<div class="lbx" id="lbx" hidden><div><img id="lbxImg" alt=""><div id="lbxV"></div><span id="lbxTxt"></span><div class="lnav" style="display:flex"><button class="sm" id="lbxA" aria-label="Anterior">‹ Anterior</button><button class="sm" id="lbxX">Fechar</button><button class="sm" id="lbxP" aria-label="Próxima">Próxima ›</button></div></div></div>
 <script>
 /* ============ CONFIGURAÇÃO (preencha seguindo o LEIA-ME) ============ */
 const FIREBASE_CONFIG = {
@@ -265,8 +306,10 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const brl=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(+n||0);
 const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const TIPO={linha:'Linha',cheia:'Cartela cheia'};
-const S={pessoas:[],pBusca:'',brindes:[],cfg:{partidas:10,linhasPor:3,sobra:10},sorteio:{atual:1,entregas:[],bolas:[]},tab:'brindes',filtro:'todos',busca:'',editId:null,conf:null,nomes:{},selec:new Set(),anim:false};
-let db=null,auth=null,usuario=null,editor=false,editores=[],assets=null,tts=null,meuId=null,unsubPart=null,byId={},fPrev=null,fSub='',fTok=0,fEnv=false,fAtual='',fRemover=false,voz=true,vozBloq=false,vozEsc='';
+const ANO_BASE=2026; // o primeiro ano: os dados dele ficam nas pastas originais do banco (brindes, evento)
+const CFG0={partidas:10,linhasPor:3,sobra:10},SOR0=()=>({atual:1,entregas:[],bolas:[]});
+const S={ano:ANO_BASE,edicoes:{},midias:null,azPub:null,rkTodos:false,geral:null,carregou:{},pessoas:[],pBusca:'',brindes:[],cfg:{partidas:10,linhasPor:3,sobra:10},sorteio:{atual:1,entregas:[],bolas:[]},tab:'brindes',filtro:'todos',busca:'',editId:null,conf:null,nomes:{},selec:new Set(),anim:false};
+let db=null,auth=null,usuario=null,conta=false,editor=false,editores=[],assets=null,tts=null,meuId=null,byId={},fPrev=null,fSub='',fTok=0,fEnv=false,fAtual='',fRemover=false,voz=true,vozBloq=false,vozEsc='';
 try{vozEsc=localStorage.getItem('bingoVozEsc')||''}catch(_){}
 try{voz=localStorage.getItem('bingoVoz')!=='0'}catch(_){}
 const okId=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{8,64}$/.test(v);
@@ -280,9 +323,11 @@ new MutationObserver(hidrata).observe(document.body,{childList:true,subtree:true
 const chains={};
 let tt;function aviso(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,4500)}
 function falha(e){const c=e&&e.code;if(c==='permission-denied'||c==='invalid_argument')aviso('Sua conta não tem permissão para editar. Peça ao organizador para incluir o seu e-mail.');else if(c==='quota_exceeded')aviso('O armazenamento chegou ao limite.');else aviso('Não deu para salvar agora. Tente novamente.')}
+const base=ano=>ano===ANO_BASE?'':`edicoes/${ano}/`,P=path=>base(S.ano)+path;
+const travado=path=>/^evento\//.test(path)&&!S.carregou[path]; /* não grava por cima do que ainda não carregou */
 function grava(path,fn){if(!db||!editor)return;chains[path]=(chains[path]||Promise.resolve()).then(fn).catch(falha)}
-const salva=(path,obj)=>{const b=JSON.parse(JSON.stringify(obj));grava(path,()=>db.doc(path).set(b))};
-const apaga=path=>grava(path,()=>db.doc(path).delete());
+const salva=(path,obj)=>{if(db&&travado(path)){aviso('Os dados ainda estão carregando. Espere um instante e tente de novo.');return}const b=JSON.parse(JSON.stringify(obj)),full=P(path);grava(full,()=>db.doc(full).set(b))};
+const apaga=path=>{const full=P(path);grava(full,()=>db.doc(full).delete())};
 const salvaBrinde=x=>{const{id,...r}=x;salva('brindes/'+id,{id,...r})};
 function liberaFoto(id){if(!db||!editor||!okId(id)||S.brindes.some(b=>b.foto===id))return;delete fotoCache[id];delete fotoPend[id];db.doc('fotos/'+id).delete().catch(()=>{})}
 function pontua(){const vs=S.brindes.map(b=>+b.valor).filter(v=>v>0),m=vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:1;return b=>+b.valor>0?+b.valor:m}
@@ -316,7 +361,8 @@ function aplicar(acts){const kids=new Map();acts.forEach(a=>{
  else a.u[0].itens.forEach(b=>{b.tipo=a.t==='prom'?'cheia':'linha';salvaBrinde(b)})});S.verSug=false;render();aviso('Organização aplicada.')}
 
 function render(){byId={};S.brindes.forEach(b=>byId[b.id]=b);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
- ['brindes','pessoas','sorteio'].forEach(t=>$('#t-'+t).hidden=S.tab!==t);rConta();rLista();rPessoas();rSorteio()}
+ ABAS.forEach(t=>$('#t-'+t).hidden=S.tab!==t);rEdicao();rConta();rLista();rPessoas();rSorteio();if(S.tab==='ranking')rRanking();if(S.tab==='fotos'){ouveMidias();rFotos()}gravaHash()}
+const ABAS=['brindes','pessoas','sorteio','ranking','fotos'];
 
 function rConta(){const c=S.cfg;[['#cPart','partidas'],['#cLin','linhasPor'],['#cSob','sobra']].forEach(([s,k])=>{if(document.activeElement!==$(s))$(s).value=c[k]});
  const U=unidades(),hc=U.filter(u=>u.tipo==='cheia').length,hl=U.length-hc,{nC,nL}=necessidade();
@@ -455,7 +501,7 @@ document.addEventListener('change',e=>{if(e.target.id==='vozSel'){vozEsc=e.targe
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab){S.tab=b.dataset.tab;render();return}
  const act=b.dataset.act,id=b.dataset.id;if(!act)return;
- if(!['excluir','limpar','excluirsel','limpap','zerar'].includes(act))S.conf=null;
+ if(!['excluir','limpar','excluirsel','limpap','zerar','encerrar','delano','delmid'].includes(act))S.conf=null;
  const uni=()=>unidades().find(u=>u.key===b.dataset.k);
  if(act==='filtro'){S.filtro=b.dataset.f;rLista()}
  else if(act==='aplicar')aplicar(planejar().acts)
@@ -510,7 +556,8 @@ function mostraPrev(){const p=$('#fPrev');if(fPrev){p.src=fPrev;p.hidden=false}e
  const tem=!p.hidden;$('#fRem').hidden=!tem&&!fEnv;$('#fUp').firstChild.textContent=tem?'Trocar foto':'Adicionar foto'}
 function estadoBtn(){const b=$('#fBtn');b.disabled=fEnv;b.textContent=fEnv?'Aguarde a foto…':(S.editId?'Salvar alterações':'Salvar brinde');$('#fUp').style.opacity=$('#fCamUp').style.opacity=fEnv?.5:1;$('#fFoto').disabled=$('#fCam').disabled=fEnv}
 function descarta(){if(fSub){const x=fSub;fSub='';liberaFoto(x)}if(fPrev){URL.revokeObjectURL(fPrev);fPrev=null}}
-function abreFoto(id,txt){if(!okId(id))return;$('#lbxImg').removeAttribute('src');fotoSrc(id).then(u=>{if(u)$('#lbxImg').src=u});$('#lbxImg').alt=txt||'';$('#lbxTxt').textContent=txt||'';$('#lbx').hidden=false;$('#lbxX').focus()}
+function abreFoto(id,txt){if(!okId(id))return;$('#lbxImg').removeAttribute('src');fotoSrc(id).then(u=>{if(u)$('#lbxImg').src=u});$('#lbxImg').alt=txt||'';$('#lbxTxt').textContent=txt||'';$('#lbxImg').hidden=false;$('#lbxV').innerHTML='';lbxI=-1;$('#lbxA').hidden=$('#lbxP').hidden=true;$('#lbx').hidden=false;$('#lbxX').focus()}
+let lbxI=-1;function fechaLbx(){$('#lbx').hidden=true;$('#lbxV').innerHTML='';lbxI=-1}
 const MSG={'permission-denied':'Sua conta não tem permissão para enviar fotos.',unsupported_type:'Formato de foto não aceito. Use JPG, PNG ou WebP.',heif:'Não consegui converter essa foto HEIF. Confira a internet e tente de novo, ou use "Tirar foto".',decode:'Não consegui abrir essa foto neste navegador. Tente usar "Tirar foto" ou escolher outra imagem.',too_large:'A foto é grande demais.',quota_or_state:'O espaço para fotos acabou.',rate_limited:'Muitos envios seguidos. Espere um pouco.'};
 async function recebeFoto(e){const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!db||!editor)return;
  if(f.size>40*1024*1024){aviso('Foto muito grande. Escolha uma de até 40 MB.');return}
@@ -522,8 +569,8 @@ async function recebeFoto(e){const f=e.target.files&&e.target.files[0];e.target.
  fEnv=false;estadoBtn();mostraPrev()}
 $('#fFoto').addEventListener('change',recebeFoto);$('#fCam').addEventListener('change',recebeFoto);
 $('#fRem').addEventListener('click',()=>{fTok++;const nova=fPrev||fSub||fEnv;fEnv=false;descarta();if(!nova)fRemover=true;$('#fInfo').textContent='';estadoBtn();mostraPrev()});
-$('#lbxX').addEventListener('click',()=>$('#lbx').hidden=true);
-$('#lbx').addEventListener('click',e=>{if(e.target.id==='lbx')$('#lbx').hidden=true});
+$('#lbxX').addEventListener('click',fechaLbx);
+$('#lbx').addEventListener('click',e=>{if(e.target.id==='lbx')fechaLbx()});
 function abreModal(x){limpaForm();if(x){S.editId=x.id;fAtual=okId(x.foto)?x.foto:'';$('#fNome').value=x.nome;$('#fValor').value=+x.valor>0?x.valor:'';document.querySelector(`input[name=fTipo][value=${x.tipo==='cheia'?'cheia':'linha'}]`).checked=true}
  $('#mTit').textContent=x?'Editar brinde':'Novo brinde';mostraPrev();estadoBtn();$('#modal').hidden=false;setTimeout(()=>$('#fNome').focus(),30)}
 function fechaModal(){fTok++;fEnv=false;descarta();limpaForm();$('#modal').hidden=true;$('#novo').focus()}
@@ -537,7 +584,7 @@ $('#gForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#gSel').
 $('#shOk').addEventListener('click',fechaShow);
 $('#fCancel').addEventListener('click',fechaModal);$('#mX').addEventListener('click',fechaModal);
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!fEnv)fechaModal()});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#show').hidden){e.preventDefault();fechaShow();return}if(!$('#mGan').hidden){e.preventDefault();fechaGan();return}if(!$('#lbx').hidden){e.preventDefault();$('#lbx').hidden=true}else if(!$('#modal').hidden){e.preventDefault();fechaModal()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#show').hidden){e.preventDefault();fechaShow();return}if(!$('#mGan').hidden){e.preventDefault();fechaGan();return}if(!$('#lbx').hidden){e.preventDefault();fechaLbx()}else if(!$('#mEd').hidden){e.preventDefault();$('#mEd').hidden=true}else if(!$('#modal').hidden){e.preventDefault();fechaModal()}});
 $('#form').addEventListener('submit',e=>{e.preventDefault();const nome=$('#fNome').value.trim();if(!nome||fEnv)return;
  const atual=S.editId&&byId[S.editId],antiga=atual&&okId(atual.foto)?atual.foto:'';const foto=fSub||(fRemover?'':antiga);
  const dados={nome:nome.slice(0,120),doador:atual?atual.doador||'':'',valor:Math.max(0,parseFloat($('#fValor').value)||0),tipo:document.querySelector('input[name=fTipo]:checked').value,foto};
@@ -546,36 +593,162 @@ $('#form').addEventListener('submit',e=>{e.preventDefault();const nome=$('#fNome
  fSub='';if(antiga&&antiga!==foto)setTimeout(()=>liberaFoto(antiga),0);fechaModal();render()});
 
 const ban=t=>{const b=$('#banner');b.textContent=t||'';b.hidden=!t};
-render();
 /* ===== Firebase ===== */
 function meuNome(){return usuario?String(usuario.displayName||'').split(' ')[0].slice(0,40):''}
 function rContaBar(){const c=$('#contaBar');if(!auth){c.innerHTML='';return}
- c.innerHTML=usuario?`<span>${esc(usuario.email||'')}${editor?' · pode editar':' · só visualização'}</span><button data-act="sair">Sair</button>`:`<button data-act="entrar">Entrar para editar</button>`}
-function aplicaAcesso(){const em=(usuario&&usuario.email||'').toLowerCase();editor=!!(usuario&&usuario.emailVerified&&(em===DONO_EMAIL.toLowerCase()||editores.includes(em)));
- document.body.classList.toggle('leitura',!editor);if(!editor&&S.tab==='pessoas')S.tab='brindes';
+ c.innerHTML=usuario?`<span>${esc(usuario.email||'')}${conta?' · pode editar':' · só visualização'}</span><button data-act="sair">Sair</button>`:`<button data-act="entrar">Entrar para editar</button>`}
+function aplicaAcesso(){const em=(usuario&&usuario.email||'').toLowerCase();conta=!!(usuario&&usuario.emailVerified&&(em===DONO_EMAIL.toLowerCase()||editores.includes(em)));editor=conta&&!edicao().encerrada;
+ document.body.classList.toggle('leitura',!editor);document.body.classList.toggle('semconta',!conta);if(!conta&&S.tab==='pessoas')S.tab='brindes';
  $('#acesso').hidden=!(usuario&&em===DONO_EMAIL.toLowerCase());if(!$('#acesso').hidden&&document.activeElement!==$('#aEmails'))$('#aEmails').value=editores.join('\n');
- if(editor&&!unsubPart)unsubPart=db.doc('evento/participantes').onSnapshot(d=>{const x=d.exists?d.data():null;S.pessoas=x&&Array.isArray(x.nomes)?ordena([...new Set(x.nomes.filter(n=>typeof n==='string').map(n=>n.trim().slice(0,80)).filter(Boolean))]):[];rPessoas()},()=>{});
- if(!editor&&unsubPart){unsubPart();unsubPart=null;S.pessoas=[]}
- if(!usuario)ban('');else if(!editor)ban('Você está vendo o bingo, mas não pode editar. Peça ao organizador para incluir o seu e-mail na lista de quem pode editar.');else ban('');
+ ouvePessoas();
+ if(usuario&&!conta)ban('Você está vendo o bingo, mas não pode editar. Peça ao organizador para incluir o seu e-mail na lista de quem pode editar.');else ban('');
  rContaBar();render()}
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!auth)return;
  if(b.dataset.act==='entrar'){const p=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}catch(err){if(err&&/popup/.test(err.code||''))auth.signInWithRedirect(p);else if(err&&err.code!=='auth/cancelled-popup-request')aviso('Não foi possível entrar. '+(err.code==='auth/unauthorized-domain'?'Este endereço não está autorizado no Firebase (veja o guia).':'Tente de novo.'))}}
  if(b.dataset.act==='sair')auth.signOut()});
 $('#aForm').addEventListener('submit',e=>{e.preventDefault();const l=[...new Set($('#aEmails').value.split(/[\s,;]+/).map(s=>s.trim().toLowerCase()).filter(s=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)))].slice(0,200);
  db.doc('config/acesso').set({editores:l}).then(()=>aviso(`Acesso salvo para ${l.length} pessoa(s).`)).catch(falha)});
+let pronto=()=>{};
+/* ===== anos (edições) ===== */
+const anos=()=>[...new Set([ANO_BASE,...Object.keys(S.edicoes).map(Number)])].sort((a,b)=>a-b);
+const edicao=()=>S.edicoes[S.ano]||{data:'',local:'',recado:'',encerrada:false};
+function anoPadrao(){const l=anos(),h=new Date().getFullYear(),p=l.filter(a=>a<=h);return p.length?p[p.length-1]:l[0]}
+function anoDoHash(){const m=/^#(\d{4})(?:\/([a-z]+))?$/.exec(location.hash);if(!m||!anos().includes(+m[1]))return 0;if(ABAS.includes(m[2]))S.tab=m[2];return +m[1]}
+let abriu=false;function gravaHash(){if(abriu)try{const h=`#${S.ano}/${S.tab}`;if(location.hash!==h)history.replaceState(null,'',h)}catch(_){}}
+window.addEventListener('hashchange',()=>{if(S.anim||!abriu)return;const a=anoDoHash();if(!a)return;if(a!==S.ano)abreAno(a);else render()});
+let subs=[],unsubPart=null,unsubMid=null;
+/* ouve um documento do ano aberto e marca quando ele já veio do servidor */
+function ouve(path,fn){let ant;return db.doc(P(path)).onSnapshot({includeMetadataChanges:true},d=>{pronto(d);const x=d.exists?d.data():null;if(x||!d.metadata.fromCache)S.carregou[path]=true;const j=JSON.stringify(x);if(j===ant||(S.anim&&path==='evento/sorteio'))return;ant=j;fn(x)},()=>{})}
+function ouvePessoas(){if(conta&&db&&abriu&&!unsubPart)unsubPart=ouve('evento/participantes',x=>{S.pessoas=x&&Array.isArray(x.nomes)?ordena([...new Set(x.nomes.filter(n=>typeof n==='string').map(n=>n.trim().slice(0,80)).filter(Boolean))]):[];rPessoas();if(S.tab==='ranking')rRanking()});
+ if(!conta&&unsubPart){unsubPart();unsubPart=null;S.pessoas=[];delete S.carregou['evento/participantes']}}
+function abreAno(ano){if(S.anim)return;subs.forEach(u=>u());subs=[];if(unsubPart)unsubPart();if(unsubMid)unsubMid();unsubPart=unsubMid=null;
+ if(!$('#modal').hidden)fechaModal();$('#mGan').hidden=$('#mEd').hidden=true;fechaLbx();
+ Object.assign(S,{ano,brindes:[],cfg:{...CFG0},sorteio:SOR0(),pessoas:[],midias:null,midErro:false,azPub:null,geral:null,rkTodos:false,carregou:{},conf:null,verSug:false,filtro:'todos',busca:'',pBusca:''});S.selec.clear();$('#busca').value=$('#pBusca').value='';abriu=true;
+ if(!db){S.midias=[];render();return}
+ subs=[db.collection(P('brindes')).onSnapshot(s=>{pronto(s);S.brindes=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,nome:String(x.nome||'Sem nome'),doador:String(x.doador||''),valor:+x.valor||0,tipo:x.tipo==='cheia'?'cheia':'linha',kit:okKit(x.kit)?x.kit:'',foto:okId(x.foto)?x.foto:'',criadoEm:+x.criadoEm||0,criadoNome:typeof x.criadoNome==='string'?x.criadoNome.slice(0,40):''}});render()},()=>ban('Não foi possível carregar os brindes. Confira as regras do Firestore (veja o guia).')),
+  ouve('evento/config',x0=>{if(x0){const x=x0,n=(v,mn,mx,df)=>{v=parseInt(v);return isNaN(v)?df:Math.max(mn,Math.min(mx,v))};S.cfg={partidas:n(x.partidas,1,99,10),linhasPor:n(x.linhasPor,0,20,3),sobra:n(x.sobra,0,200,10)}}else S.cfg={...CFG0};render()}),
+  ouve('evento/sorteio',x=>{S.sorteio=x?{atual:Math.max(1,+x.atual||1),entregas:Array.isArray(x.entregas)?x.entregas.filter(e=>e&&typeof e==='object').map(e=>({id:String(e.id||novoId()),partida:Math.max(1,+e.partida||1),tipo:e.tipo==='cheia'?'cheia':'linha',ids:Array.isArray(e.ids)?e.ids.map(String):[],ganhador:String(e.ganhador||'')})):[],bolas:Array.isArray(x.bolas)?x.bolas.map(Number).filter(n=>n>=1&&n<=75):[]}:SOR0();render()}),
+  ouve('evento/azaroes',x=>{S.azPub=x&&Array.isArray(x.nomes)?x.nomes.filter(n=>typeof n==='string').map(n=>n.slice(0,80)):null;if(S.tab==='ranking')rRanking()})];
+ aplicaAcesso()}
+const semRegra='O banco recusou. Se você é a organizadora, publique as regras novas do Firestore (passo 3 do guia).';
+const falhaC=e=>aviso(e&&e.code==='permission-denied'?semRegra:'Não deu para salvar agora. Tente novamente.');
+const dataBR=d=>{const[a,m,x]=d.split('-').map(Number);return new Date(a,m-1,x).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
+function rEdicao(){const e=edicao();$('#titulo').textContent=document.title=`Bingo de Natal ${S.ano}`;
+ $('#anos').innerHTML=anos().slice().reverse().map(a=>`<button data-act="ano" data-a="${a}" aria-pressed="${a===S.ano}">${a}</button>`).join('')+(conta?'<button class="mais" data-act="novoano">+ Novo ano</button>':'');
+ const l=[e.data&&dataBR(e.data),e.local].filter(Boolean).join(' · ');$('#edInfo').innerHTML=(l?`<b>${esc(l)}</b><br>`:'')+esc(e.recado||(l?'':'Brindes, sorteio, ganhadores e as fotos do dia.'));
+ const vazio=S.ano!==ANO_BASE&&S.carregou['evento/sorteio']&&!S.brindes.length&&!S.sorteio.entregas.length;
+ $('#edbar').hidden=!conta;$('#edbar').innerHTML=conta?`<span>${e.encerrada?`O bingo de ${S.ano} está encerrado: brindes e sorteio estão protegidos. Fotos e vídeos continuam abertos.`:''}</span><button class="sm ghost" data-act="editano">Editar data e local</button><button class="sm ${S.conf==='encerrar'?'red':'ghost'}" data-act="encerrar">${e.encerrada?'Reabrir':S.conf==='encerrar'?`Confirmar: encerrar ${S.ano}`:'Encerrar bingo'}</button>${vazio?`<button class="sm ${S.conf==='delano'?'red':'ghost'}" data-act="delano">${S.conf==='delano'?`Confirmar: excluir ${S.ano}`:'Excluir ano'}</button>`:''}`:''}
+let edNovo=false;
+function abreEd(novo){edNovo=novo;const e=edicao(),l=anos(),fonte=S.ano;$('#eForm').reset();$('#eTit').textContent=novo?'Novo ano':`Bingo de ${S.ano}`;$('#eBtn').textContent=novo?'Criar ano':'Salvar';$('#eAnoL').hidden=$('#eCopia').hidden=!novo;
+ $('#eAno').value=novo?l[l.length-1]+1:S.ano;if(!novo){$('#eData').value=e.data;$('#eLocal').value=e.local;$('#eRecado').value=e.recado}
+ $('#eCopPT').textContent=`Copiar os participantes de ${fonte}`;$('#eCopCT').textContent=`Copiar o número de partidas e linhas de ${fonte}`;$('#mEd').hidden=false;setTimeout(()=>$(novo?'#eAno':'#eData').focus(),30)}
+async function salvaEd(ano,dados){if(!db){S.edicoes[ano]={...(S.edicoes[ano]||{}),...dados};return}await db.doc('edicoes/'+ano).set(dados,{merge:true})}
+$('#eForm').addEventListener('submit',async ev=>{ev.preventDefault();if(!conta)return;const ano=edNovo?parseInt($('#eAno').value):S.ano,dados={data:$('#eData').value,local:$('#eLocal').value.trim(),recado:$('#eRecado').value.trim()};
+ if(edNovo&&anos().includes(ano)){aviso(`O ano ${ano} já existe.`);return}
+ const bt=$('#eBtn');bt.disabled=true;try{
+  if(edNovo&&db){const de=base(S.ano),pa=base(ano),bt2=db.batch();const[pp,cc]=await Promise.all([$('#eCopP').checked?db.doc(de+'evento/participantes').get():null,$('#eCopC').checked?db.doc(de+'evento/config').get():null]);
+   bt2.set(db.doc('edicoes/'+ano),{...dados,encerrada:false,criadoEm:Date.now()});if(pp&&pp.exists)bt2.set(db.doc(pa+'evento/participantes'),pp.data());if(cc&&cc.exists)bt2.set(db.doc(pa+'evento/config'),cc.data());await bt2.commit()}
+  else await salvaEd(ano,dados);
+  $('#mEd').hidden=true;if(edNovo){if(!S.edicoes[ano])S.edicoes[ano]={...dados,encerrada:false};S.tab='brindes';abreAno(ano);aviso(`Bingo de ${ano} criado.`)}else{render();aviso('Informações salvas.')}
+ }catch(e){falhaC(e)}bt.disabled=false});
+$('#mEd').addEventListener('click',e=>{if(e.target.id==='mEd')$('#mEd').hidden=true});
+
+/* ===== ranking ===== */
+const chave=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
+const pl=(n,um,varios)=>`${n} ${n===1?um:varios}`;
+/* fontes: [{ano,entregas,pessoas}] -> ganhadores em ordem (prêmios, depois cartelas cheias) e quem nunca ganhou */
+function calcula(fontes){const G=new Map(),Z=new Map();let sem=0,total=0;
+ fontes.forEach(f=>{f.entregas.forEach(e=>{total++;const k=chave(e.ganhador||'');if(!k){sem++;return}if(!G.has(k))G.set(k,{nome:e.ganhador,n:0,cheia:0,anos:new Set(),ids:[]});const g=G.get(k);g.n++;if(e.tipo==='cheia')g.cheia++;g.anos.add(f.ano);g.ids.push(...(e.ids||[]))})});
+ fontes.forEach(f=>{if(f.entregas.length)f.pessoas.forEach(n=>{const k=chave(n);if(!k||G.has(k))return;if(!Z.has(k))Z.set(k,{nome:n,anos:new Set()});Z.get(k).anos.add(f.ano)})});
+ const g=[...G.values()].sort((a,b)=>b.n-a.n||b.cheia-a.cheia||a.nome.localeCompare(b.nome,'pt-BR'));g.forEach((x,i)=>{const p=g[i-1];x.pos=p&&p.n===x.n&&p.cheia===x.cheia?p.pos:i+1});
+ return{g,z:[...Z.values()].sort((a,b)=>b.anos.size-a.anos.size||a.nome.localeCompare(b.nome,'pt-BR')),sem,total}}
+async function carregaGeral(){const abertoEm=S.ano;S.geral=null;try{const r=await Promise.all(anos().filter(a=>a!==S.ano).map(async ano=>{const[s,p]=await Promise.all([db.doc(base(ano)+'evento/sorteio').get(),db.doc(base(ano)+(conta?'evento/participantes':'evento/azaroes')).get()]);
+  const so=s.exists&&s.data().entregas,no=p.exists&&p.data().nomes;return{ano,entregas:Array.isArray(so)?so.filter(Boolean):[],pessoas:Array.isArray(no)?no.filter(n=>typeof n==='string'):[]}}));if(S.ano===abertoEm)S.geral=r}catch(_){if(S.ano===abertoEm){S.rkTodos=false;aviso('Não deu para carregar os outros anos.')}}if(S.tab==='ranking')rRanking()}
+function rRanking(){const varios=anos().length>1,aqui={ano:S.ano,entregas:S.sorteio.entregas||[],pessoas:conta?S.pessoas:S.azPub||[]},td=S.rkTodos&&varios;
+ let h=varios?`<div class="seg" style="margin-top:0"><button class="sm" data-act="rk" data-t="0" aria-pressed="${!td}">Só ${S.ano}</button><button class="sm" data-act="rk" data-t="1" aria-pressed="${td}">Todos os anos</button></div>`:'';
+ if(td&&!S.geral){$('#ranking').innerHTML=h+'<p class="empty">Carregando os outros anos…</p>';return}
+ const{g,z,sem,total}=calcula(td?[aqui,...S.geral]:[aqui]);
+ if(!total){$('#ranking').innerHTML=h+`<p class="empty">O ranking aparece aqui assim que o primeiro brinde${td?'':` de ${S.ano}`} for sorteado.</p>`;return}
+ const det=x=>[x.cheia&&pl(x.cheia,'cartela cheia','cartelas cheias'),x.n-x.cheia&&pl(x.n-x.cheia,'linha','linhas'),td&&[...x.anos].sort().join(', ')].filter(Boolean).join(' · ');
+ const premios=x=>td?'':x.ids.map(i=>byId[i]&&byId[i].nome).filter(Boolean).join(', ');
+ h+=`<div class="rkcols"><div class="card"><h2>Ganhadores</h2><p class="hint" style="margin:0">Por número de prêmios. No empate, vale quem fez mais cartelas cheias.</p>${g.length?`<ol class="rk" style="list-style:none;margin:8px 0 0;padding:0">${g.map(x=>`<li><span class="pos p${x.pos}">${x.pos}º</span><div><b>${esc(x.nome)}</b><small>${esc(det(x))}</small>${premios(x)?`<small>${esc(premios(x))}</small>`:''}</div><div class="qt">${x.n}<small>${x.n===1?'prêmio':'prêmios'}</small></div></li>`).join('')}</ol>`:'<p class="empty">Nenhum ganhador anotado ainda.</p>'}
+ ${sem?`<p class="nota">${sem===1?'1 prêmio está':sem+' prêmios estão'} sem o nome do ganhador e não ${sem===1?'conta':'contam'} no ranking.${conta?' Anote os nomes na aba Sorteio.':''}</p>`:''}</div>
+ <div class="card"><h2>Azarões</h2><p class="hint" style="margin:0">${td?'Participaram e nunca levaram nada.':'Participaram e não levaram nada neste ano.'}</p>${z.length?`<ul class="az" style="margin-top:8px">${z.map(x=>`<li><b>${esc(x.nome)}</b>${td?` <small>${pl(x.anos.size,'ano','anos')} sem ganhar</small>`:''}</li>`).join('')}</ul>`:`<p class="empty">${conta?(aqui.pessoas.length||td?'Todo mundo ganhou alguma coisa!':'Cadastre os participantes para descobrir os azarões.'):S.azPub||td?'Nenhum azarão por aqui.':'A lista ainda não foi publicada.'}</p>`}
+ ${conta&&!td?pubAz(z):''}</div></div>`;
+ $('#ranking').innerHTML=h}
+function pubAz(z){const l=z.map(x=>x.nome),igual=S.azPub&&JSON.stringify(ordena(S.azPub))===JSON.stringify(ordena(l));
+ return `<p class="nota">${S.azPub?(igual?'Todos que têm o link veem esta lista.':'A lista mudou desde que você a publicou.'):'Só quem pode editar vê esta lista, porque os nomes dos participantes são reservados.'}</p><div class="btns">${igual||(!S.azPub&&!l.length)?'':`<button class="sm pri" data-act="pubaz">${S.azPub?'Atualizar lista pública':'Mostrar para todos'}</button>`}${S.azPub?'<button class="sm ghost" data-act="ocultaz">Ocultar dos visitantes</button>':''}</div>`}
+
+/* ===== fotos e vídeos do dia ===== */
+function lerVideo(t){t=String(t||'').trim();if(!/^[a-z]+:/i.test(t))t='https://'+t;try{const u=new URL(t),h=u.hostname.replace(/^(www|m)\./,'');if(u.protocol!=='https:'||!h.includes('.'))return null;let y='',m;
+ if(h==='youtu.be')y=u.pathname.split('/')[1];else if(h==='youtube.com')y=u.searchParams.get('v')||((m=/^\/(?:shorts|live|embed)\/([^/]+)/.exec(u.pathname))?m[1]:'');
+ if(/^[\w-]{11}$/.test(y))return{url:u.href,embed:`https://www.youtube-nocookie.com/embed/${y}`,capa:`https://i.ytimg.com/vi/${y}/hqdefault.jpg`};
+ if(h==='drive.google.com'&&(m=/^\/file\/d\/([\w-]+)/.exec(u.pathname)))return{url:u.href,embed:`https://drive.google.com/file/d/${m[1]}/preview`,capa:''};
+ return{url:u.href,embed:'',capa:''}}catch(_){return null}}
+function ouveMidias(){if(!db||!abriu||unsubMid)return;
+ unsubMid=db.collection(`edicoes/${S.ano}/midias`).onSnapshot(s=>{S.midErro=false;S.midias=s.docs.map(d=>{const x=d.data()||{},v=x.tipo==='video'?lerVideo(x.url):null;return{id:d.id,video:v,foto:okId(x.foto)?x.foto:'',mini:typeof x.mini==='string'&&/^data:image\/jpeg;base64,[\w+/=]+$/.test(x.mini)?x.mini:'',legenda:String(x.legenda||'').slice(0,140),criadoEm:+x.criadoEm||0}}).filter(x=>x.video||x.foto).sort((a,b)=>a.criadoEm-b.criadoEm);rFotos()},()=>{S.midErro=true;rFotos()})}
+function rFotos(){$('#fEnvio').hidden=!conta||!db;const g=$('#galeria');if(S.midErro){g.innerHTML=`<p class="empty">${conta?semRegra:'Não foi possível carregar as fotos agora.'}</p>`;return}
+ if(!S.midias){g.innerHTML='<p class="empty">Carregando as fotos…</p>';return}
+ if(document.activeElement&&document.activeElement.dataset.leg)return; /* não interrompe quem está escrevendo uma legenda */
+ g.innerHTML=S.midias.length?`<div class="gal">${S.midias.map((m,i)=>{const src=m.video?m.video.capa:m.mini;return `<div class="mid"><button class="ab" data-act="abremid" data-i="${i}" aria-label="${m.video?(m.video.embed?'Ver vídeo':'Abrir link'):'Ver foto'}${m.legenda?': '+esc(m.legenda):''}">${src?`<img src="${esc(src)}" alt="" loading="lazy">`:''}${m.video?`<span class="play" aria-hidden="true">${m.video.embed?'▶':'↗'}</span>`:''}</button>
+  ${conta?`<input data-leg="${esc(m.id)}" maxlength="140" value="${esc(m.legenda)}" placeholder="Legenda" aria-label="Legenda"><button class="sm ${S.conf===m.id?'red':'ghost'}" data-act="delmid" data-id="${esc(m.id)}">${S.conf===m.id?'Confirmar':'Excluir'}</button>`:m.legenda?`<p>${esc(m.legenda)}</p>`:''}</div>`}).join('')}</div>`
+ :`<p class="empty">Ainda não há fotos do bingo de ${S.ano}.</p>`}
+function abreMid(i){const m=(S.midias||[])[i];if(!m)return;if(m.video&&!m.video.embed){window.open(m.video.url,'_blank','noopener');return}
+ if(m.video){abreFotoVazia(m.legenda);$('#lbxV').innerHTML=`<iframe src="${esc(m.video.embed)}" title="Vídeo" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}
+ else{abreFoto(m.foto,m.legenda);if(!$('#lbxImg').hasAttribute('src')&&m.mini)$('#lbxImg').src=m.mini}
+ lbxI=i;$('#lbxA').hidden=vizinho(-1)<0;$('#lbxP').hidden=vizinho(1)<0}
+function abreFotoVazia(txt){$('#lbxImg').removeAttribute('src');$('#lbxImg').hidden=true;$('#lbxTxt').textContent=txt||'';$('#lbx').hidden=false;$('#lbxX').focus()}
+function vizinho(d){const l=S.midias||[];for(let i=lbxI+d;i>=0&&i<l.length;i+=d)if(!l[i].video||l[i].video.embed)return i;return -1}
+const anda=d=>{if(lbxI<0)return;const i=vizinho(d);if(i>=0)abreMid(i)};
+$('#lbxA').addEventListener('click',()=>anda(-1));$('#lbxP').addEventListener('click',()=>anda(1));
+document.addEventListener('keydown',e=>{if($('#lbx').hidden)return;if(e.key==='ArrowLeft')anda(-1);else if(e.key==='ArrowRight')anda(1)});
+const lerUrl=b=>new Promise((ok,er)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=er;r.readAsDataURL(b)});
+let enviando=false;window.addEventListener('beforeunload',e=>{if(enviando)e.preventDefault()});
+$('#galFotos').addEventListener('change',async e=>{const fs=[...e.target.files].sort((a,b)=>a.lastModified-b.lastModified);e.target.value='';if(!fs.length||!db||!conta||enviando)return;
+ const pasta=`edicoes/${S.ano}/midias/`,ano=S.ano,t0=Date.now();let certo=0,ruins=0,recusa=null;enviando=true;$('#galFotos').disabled=true;$('#galUp').style.opacity=.5;
+ for(let i=0;i<fs.length;i++){$('#galInfo').textContent=`Enviando foto ${i+1} de ${fs.length} para ${ano}…`;
+  let b,data,mini;try{b=await reduz(fs[i],1400,.78);data=await lerUrl(b);mini=await lerUrl(await reduz(b,360,.7));if(data.length>900000)throw 0}catch(_){ruins++;continue}
+  try{const id=novoId(),bt=db.batch();bt.set(db.doc('fotos/'+id),{data,criadoEm:Date.now()});bt.set(db.doc(pasta+id),{tipo:'foto',foto:id,mini,legenda:'',criadoEm:t0+i});await bt.commit();certo++}catch(err){recusa=err;break}}
+ enviando=false;$('#galFotos').disabled=false;$('#galUp').style.opacity=1;
+ $('#galInfo').textContent=`${pl(certo,'foto enviada','fotos enviadas')} de ${fs.length}.${ruins?` ${pl(ruins,'arquivo não pôde','arquivos não puderam')} ser aberto${ruins>1?'s':''}.`:''}`;
+ if(recusa)aviso(recusa.code==='resource-exhausted'?'O limite gratuito de hoje acabou. Continue amanhã.':recusa.code==='permission-denied'?semRegra:'O envio parou. Confira a internet e envie as fotos que faltam.')});
+$('#vForm').addEventListener('submit',async e=>{e.preventDefault();if(!db||!conta)return;const v=lerVideo($('#vUrl').value);if(!v){aviso('Esse link não parece válido. Copie o endereço completo do vídeo.');return}
+ try{await db.doc(`edicoes/${S.ano}/midias/${novoId()}`).set({tipo:'video',url:v.url,legenda:$('#vLeg').value.trim(),criadoEm:Date.now()});$('#vForm').reset();aviso('Link adicionado.')}catch(err){falhaC(err)}});
+document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.leg;if(id&&db&&conta)db.doc(`edicoes/${S.ano}/midias/${id}`).update({legenda:e.target.value.trim()}).catch(falhaC)});
+document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.leg)setTimeout(()=>{const a=document.activeElement;if(S.tab==='fotos'&&(!a||!a.closest('#galeria')))rFotos()},300)});
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const act=b.dataset.act;
+ if(act==='ano'){if(+b.dataset.a!==S.ano)abreAno(+b.dataset.a)}
+ else if(act==='rk'){S.rkTodos=b.dataset.t==='1';if(S.rkTodos)if(db)carregaGeral();else S.geral=[];rRanking()}
+ else if(act==='abremid')abreMid(+b.dataset.i)
+ else if(act==='fechaed')$('#mEd').hidden=true
+ else if(!conta)return;
+ else if(act==='novoano')abreEd(true)
+ else if(act==='editano')abreEd(false)
+ else if(act==='encerrar'){const en=edicao().encerrada;if(!en&&S.conf!=='encerrar'){S.conf='encerrar';rEdicao();return}S.conf=null;salvaEd(S.ano,{encerrada:!en}).then(()=>{if(!db){editor=en;document.body.classList.toggle('leitura',!editor);render()}aviso(en?`Bingo de ${S.ano} reaberto.`:`Bingo de ${S.ano} encerrado.`)}).catch(falhaC)}
+ else if(act==='delano'){if(S.conf!=='delano'){S.conf='delano';rEdicao();return}S.conf=null;excluiAno()}
+ else if(act==='pubaz'||act==='ocultaz'){const l=calcula([{ano:S.ano,entregas:S.sorteio.entregas||[],pessoas:S.pessoas}]).z.map(x=>x.nome);if(!db){S.azPub=act==='pubaz'?l:null;rRanking();return}
+  const d=db.doc(P('evento/azaroes'));(act==='pubaz'?d.set({nomes:l}):d.delete()).catch(falhaC)}
+ else if(act==='delmid'){const id=b.dataset.id,m=(S.midias||[]).find(x=>x.id===id);if(!m)return;if(S.conf!==id){S.conf=id;rFotos();return}S.conf=null;const bt=db.batch();bt.delete(db.doc(`edicoes/${S.ano}/midias/${id}`));if(m.foto)bt.delete(db.doc('fotos/'+m.foto));bt.commit().catch(falhaC)}
+});
+async function excluiAno(){const ano=S.ano;if(ano===ANO_BASE)return;if(!db){delete S.edicoes[ano];abreAno(anoPadrao());return}
+ try{if(!(await db.collection(`edicoes/${ano}/midias`).limit(1).get()).empty){aviso('Este ano tem fotos ou vídeos. Exclua-os antes.');return}
+  const bt=db.batch();['config','participantes','sorteio','azaroes'].forEach(x=>bt.delete(db.doc(base(ano)+'evento/'+x)));bt.delete(db.doc('edicoes/'+ano));await bt.commit();aviso(`Ano ${ano} excluído.`)}catch(e){falhaC(e)}}
+
+render();
 const configOk=typeof FIREBASE_CONFIG==='object'&&FIREBASE_CONFIG.apiKey&&!/COLE/.test(FIREBASE_CONFIG.apiKey)&&window.firebase;
-if(!configOk){ban('Modo de demonstração: o Firebase ainda não foi configurado neste arquivo (veja o guia LEIA-ME). Nada fica salvo.');document.body.classList.remove('leitura');editor=true;$('#fotoRow').hidden=true}
+if(!configOk){ban('Modo de demonstração: o Firebase ainda não foi configurado neste arquivo (veja o guia LEIA-ME). Nada fica salvo.');document.body.classList.remove('leitura');conta=editor=true;$('#fotoRow').hidden=true;abreAno(anoPadrao())}
 else{
  firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore();auth=firebase.auth();
- $('#fotoRow').hidden=false;document.body.classList.add('leitura');rSorteio();rContaBar();
- const lento=setTimeout(()=>ban('Ainda conectando aos dados…'),10000);let ok=false;const pronto=s=>{if(!ok&&s&&!s.metadata.fromCache){ok=true;clearTimeout(lento);if($('#banner').textContent.startsWith('Ainda'))ban('')}};
+ $('#fotoRow').hidden=false;document.body.classList.add('leitura','semconta');rSorteio();rContaBar();
+ const lento=setTimeout(()=>ban('Ainda conectando aos dados…'),10000);let ok=false;pronto=s=>{if(!ok&&s&&!s.metadata.fromCache){ok=true;clearTimeout(lento);if($('#banner').textContent.startsWith('Ainda'))ban('')}};
  let unsubAcesso=null;
  auth.onAuthStateChanged(u=>{usuario=u;if(unsubAcesso){unsubAcesso();unsubAcesso=null}editores=[];
   if(u)unsubAcesso=db.doc('config/acesso').onSnapshot(d=>{const x=d.exists?d.data():null;editores=x&&Array.isArray(x.editores)?x.editores.filter(s=>typeof s==='string').map(s=>s.toLowerCase()):[];aplicaAcesso()},()=>aplicaAcesso());
   aplicaAcesso()});
- db.collection('brindes').onSnapshot(s=>{pronto(s);S.brindes=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,nome:String(x.nome||'Sem nome'),doador:String(x.doador||''),valor:+x.valor||0,tipo:x.tipo==='cheia'?'cheia':'linha',kit:okKit(x.kit)?x.kit:'',foto:okId(x.foto)?x.foto:'',criadoEm:+x.criadoEm||0,criadoNome:typeof x.criadoNome==='string'?x.criadoNome.slice(0,40):''}});render()},e=>{clearTimeout(lento);ban('Não foi possível carregar os brindes. Confira as regras do Firestore (veja o guia).')});
- db.doc('evento/config').onSnapshot(d=>{pronto(d);if(d.exists){const x=d.data(),n=(v,mn,mx,df)=>{v=parseInt(v);return isNaN(v)?df:Math.max(mn,Math.min(mx,v))};S.cfg={partidas:n(x.partidas,1,99,10),linhasPor:n(x.linhasPor,0,20,3),sobra:n(x.sobra,0,200,10)}}render()},()=>{});
- db.doc('evento/sorteio').onSnapshot(d=>{pronto(d);if(d.exists&&!S.anim){const x=d.data();S.sorteio={atual:Math.max(1,+x.atual||1),entregas:Array.isArray(x.entregas)?x.entregas.filter(e=>e&&typeof e==='object').map(e=>({id:String(e.id||novoId()),partida:Math.max(1,+e.partida||1),tipo:e.tipo==='cheia'?'cheia':'linha',ids:Array.isArray(e.ids)?e.ids.map(String):[],ganhador:String(e.ganhador||'')})):[],bolas:Array.isArray(x.bolas)?x.bolas.map(Number).filter(n=>n>=1&&n<=75):[]}}render()},()=>{});
+ /* lista de anos; se as regras novas ainda não foram publicadas, o primeiro ano continua funcionando */
+ let iniciou=false;const inicia=()=>{if(!iniciou){iniciou=true;abreAno(anoDoHash()||anoPadrao())}else if(!anos().includes(S.ano))abreAno(anoPadrao());else aplicaAcesso()};
+ db.collection('edicoes').onSnapshot(s=>{pronto(s);S.regrasAntigas=false;S.edicoes={};s.docs.forEach(d=>{if(!/^20\d\d$|^2100$/.test(d.id))return;const x=d.data()||{};S.edicoes[d.id]={data:/^\d{4}-\d\d-\d\d$/.test(x.data)?x.data:'',local:String(x.local||'').slice(0,120),recado:String(x.recado||'').slice(0,300),encerrada:x.encerrada===true}});inicia()},()=>{S.regrasAntigas=true;inicia()});
 }
 }
 </script>

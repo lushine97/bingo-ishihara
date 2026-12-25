@@ -1,5 +1,5 @@
 # bingo-ishihara
-Arquivo de brindes e sorteio para o natal.
+Arquivo do bingo de Natal, ano a ano: brindes, sorteio, ranking, fotos e vídeos do dia.
 
 Endereço da página (depois de ativar o GitHub Pages): https://lushine97.github.io/bingo-ishihara/
 
@@ -7,7 +7,8 @@ Esta versão funciona fora do Claude: os dados ficam no Firebase (do Google) e a
 
 - **Qualquer pessoa com o link** vê os brindes, as fotos e o sorteio ao vivo, sem precisar de conta.
 - **Só quem você autorizar** (pelo e-mail Google) cadastra brindes, mexe nos participantes e faz o sorteio.
-- A lista de participantes só aparece para quem pode editar.
+- A lista de participantes só aparece para quem pode editar. Os azarões do ranking também, até você tocar em **Mostrar para todos**.
+- **As fotos e vídeos do dia** ficam visíveis para qualquer pessoa com o link.
 - As fotos ficam guardadas no próprio banco de dados (reduzidas), para não precisar do plano pago.
 - A voz usa as vozes do navegador: no computador, use o Chrome ou o Edge, que já trazem vozes do Brasil.
 
@@ -67,12 +68,25 @@ Clique em **Commit changes** para salvar. Essas chaves podem ficar públicas no 
 2. Na aba **Participantes**, no fim, tem a parte **Quem pode editar**: coloque o e-mail Google de cada ajudante, um por linha, e salve.
 3. Mande o link para todo mundo. Quem não estiver na lista vê tudo, mas não edita.
 
+## 8. Guardar cada ano e organizar o próximo
+
+> **Já usava o site em 2026?** Refaça antes o passo 3: cole o `firestore.rules` atual na aba **Regras** e publique. Sem isso, os dados de 2026 continuam aparecendo, mas não dá para criar anos nem enviar fotos.
+
+- **Trocar de ano**: toque no ano, no topo da página. Os dados de 2026 continuam onde estavam.
+- **Novo ano**: toque em **+ Novo ano**. Dá para copiar os participantes e o número de partidas do ano aberto. Os brindes começam do zero.
+- **Encerrar bingo**: protege os brindes, os participantes e o sorteio do ano contra mudanças sem querer. Fotos e vídeos continuam abertos, e dá para reabrir.
+- **Ranking**: mostra os ganhadores e os azarões (quem participou e não ganhou nada), de um ano ou de todos. Prêmio sem nome de ganhador não conta: complete na aba **Sorteio**.
+- **Fotos**: envie várias de uma vez. Elas são reduzidas para caber no plano gratuito (1 GB no total, alguns milhares de fotos), então guarde os originais.
+- **Vídeos**: entram por link, porque o plano gratuito não guarda arquivos de vídeo. Suba no YouTube como **não listado**, ou no Google Drive com acesso para **qualquer pessoa com o link**, e cole o endereço. Link de álbum do Google Fotos também funciona, mas abre em outra aba.
+- **Mandar o link direto**: o endereço guarda o ano e a aba, por exemplo `.../bingo-ishihara/#2026/fotos`.
+
 ---
 
 ## Dúvidas comuns
 
 - **"Este endereço não está autorizado"** ao entrar: falta o passo 6.
 - **"Não foi possível carregar os brindes"**: confira se as regras do passo 3 foram publicadas.
+- **"O banco recusou"** ao criar um ano ou enviar foto: falta publicar as regras novas (passo 3).
 - **Entrei, mas aparece "só visualização"**: o e-mail precisa estar igual nas regras e no `DONO_EMAIL` (para você) ou na lista "Quem pode editar" (para os ajudantes).
 - **Custo**: o plano gratuito do Firebase (Spark) sobra para um bingo de família ou empresa.
 - **Os brindes cadastrados no Claude** não passam automaticamente para esta versão: é preciso cadastrá-los de novo aqui.
