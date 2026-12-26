@@ -42,5 +42,25 @@ service cloud.firestore {
       allow read: if doc != 'participantes';
       allow write: if editor();
     }
+
+    // Um espaço por ano (data, local, fotos e vídeos do dia). O bingo de 2026 usa as pastas
+    // acima para brindes, participantes e sorteio; os outros anos guardam tudo aqui dentro.
+    match /edicoes/{ano} {
+      allow read: if true;
+      allow write: if editor();
+
+      match /brindes/{id} {
+        allow read: if true;
+        allow write: if editor();
+      }
+      match /midias/{id} {
+        allow read: if true;
+        allow write: if editor();
+      }
+      match /evento/{doc} {
+        allow read: if doc != 'participantes' || editor();
+        allow write: if editor();
+      }
+    }
   }
 }
