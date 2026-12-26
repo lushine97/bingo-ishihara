@@ -12,7 +12,7 @@ Esta versão funciona fora do Claude: os dados ficam no Firebase (do Google) e a
 - As fotos ficam guardadas no próprio banco de dados (reduzidas), para não precisar do plano pago.
 - A voz usa as vozes do navegador: no computador, use o Chrome ou o Edge, que já trazem vozes do Brasil.
 
-Arquivos: `index.html` (a página), `firestore.rules` (as regras de acesso) e este guia.
+Arquivos: `index.html` (a página), `firestore.rules` (as regras de acesso), `gifenc.esm.js` (biblioteca que monta o GIF do pódio) e este guia.
 
 ---
 
@@ -76,6 +76,7 @@ Clique em **Commit changes** para salvar. Essas chaves podem ficar públicas no 
 - **Novo ano**: toque em **+ Novo ano**. Dá para copiar os participantes e o número de partidas do ano aberto. Os brindes começam do zero.
 - **Encerrar bingo**: protege os brindes, os participantes e o sorteio do ano contra mudanças sem querer. Fotos e vídeos continuam abertos, e dá para reabrir.
 - **Ranking**: mostra os ganhadores e os azarões (quem participou e não ganhou nada), de um ano ou de todos. Prêmio sem nome de ganhador não conta: complete na aba **Sorteio**.
+- **Pódio**: no topo do Ranking. **Compartilhar animação** gera um GIF e **Compartilhar imagem** gera uma foto, com ganhadores e azarões, para mandar no WhatsApp. No computador, use **Baixar** e anexe na conversa.
 - **Fotos**: envie várias de uma vez. Elas são reduzidas para caber no plano gratuito (1 GB no total, alguns milhares de fotos), então guarde os originais.
 - **Vídeos**: entram por link, porque o plano gratuito não guarda arquivos de vídeo. Suba no YouTube como **não listado**, ou no Google Drive com acesso para **qualquer pessoa com o link**, e cole o endereço. Link de álbum do Google Fotos também funciona, mas abre em outra aba.
 - **Mandar o link direto**: o endereço guarda o ano e a aba, por exemplo `.../bingo-ishihara/#2026/fotos`.

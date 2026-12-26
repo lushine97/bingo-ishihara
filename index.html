@@ -225,6 +225,9 @@ nav{overflow-x:auto;scrollbar-width:none}nav button{flex:1 0 auto}
 .vform{display:grid;grid-template-columns:2fr 1.4fr auto;gap:10px;align-items:end;margin-top:16px}
 .lbx iframe{width:min(900px,92vw);aspect-ratio:16/9;max-height:76vh;border:0;border-radius:16px;background:#000}
 .lbx .lnav{display:flex;gap:10px}
+#podio{display:block;width:min(480px,100%);aspect-ratio:4/5;margin:0 auto;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.podbt{justify-content:center;margin:14px 0 24px}
+#shPrev{display:block;width:100%;aspect-ratio:4/5;max-height:56vh;object-fit:contain;border-radius:16px;background:var(--soft)}
 @media(max-width:700px){.rkcols,.vform{grid-template-columns:1fr}}
 @media(max-width:600px){nav{gap:4px}nav button{font-size:14px;padding:0 9px}.gal{grid-template-columns:1fr 1fr}}
 </style></head><body>
@@ -282,6 +285,9 @@ nav{overflow-x:auto;scrollbar-width:none}nav button{flex:1 0 auto}
  <label>Data do bingo<input id="eData" type="date"></label><label>Local<input id="eLocal" maxlength="120" placeholder="Opcional"></label><label>Recado para os convidados<textarea id="eRecado" rows="2" maxlength="300" placeholder="Ex.: Cada família traz um prato e um brinde"></textarea></label>
  <div id="eCopia" style="display:grid;gap:10px"><label class="check"><input type="checkbox" id="eCopP" checked><span id="eCopPT"></span></label><label class="check"><input type="checkbox" id="eCopC" checked><span id="eCopCT"></span></label></div>
  <div class="mfoot"><button type="button" class="ghost" data-act="fechaed">Cancelar</button><button class="pri" id="eBtn">Criar ano</button></div></form></div></div>
+<div class="modal" id="mSh" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cTit"><div class="mhead"><h2 id="cTit">Compartilhar</h2><button type="button" class="sm ghost" data-act="fechash">Fechar</button></div>
+ <img id="shPrev" alt="Prévia do pódio"><p class="hint" id="shInfo" role="status"></p><label class="check" id="shAzL"><input type="checkbox" id="shAz" checked><span>Incluir os azarões</span></label>
+ <div class="mfoot" style="margin-top:14px"><button type="button" class="ghost" data-act="baixash">Baixar</button><button type="button" class="pri" data-act="enviash">Compartilhar</button></div></div></div>
 <div class="modal" id="mGan" hidden><div class="sheet" id="gSheet" role="dialog" aria-modal="true" aria-labelledby="gTit"><div class="mhead"><h2 id="gTit">Sortear brinde</h2><button type="button" class="sm ghost" id="gX">Fechar</button></div>
  <form id="gForm" class="add" style="grid-template-columns:1fr"><label>Quem ganhou?<select id="gSel"></select></label><label id="gOutroL" hidden>Nome<input id="gNome" maxlength="80" autocomplete="off" placeholder="Nome de quem bateu"></label><p class="hint" id="gHint" style="margin:0"></p>
  <div class="mfoot"><button type="button" class="ghost" id="gCancel">Cancelar</button><button class="pri" id="gGo">Sortear!</button></div></form></div></div>
@@ -361,7 +367,7 @@ function aplicar(acts){const kids=new Map();acts.forEach(a=>{
  else a.u[0].itens.forEach(b=>{b.tipo=a.t==='prom'?'cheia':'linha';salvaBrinde(b)})});S.verSug=false;render();aviso('Organização aplicada.')}
 
 function render(){byId={};S.brindes.forEach(b=>byId[b.id]=b);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
- ABAS.forEach(t=>$('#t-'+t).hidden=S.tab!==t);rEdicao();rConta();rLista();rPessoas();rSorteio();if(S.tab==='ranking')rRanking();if(S.tab==='fotos'){ouveMidias();rFotos()}gravaHash()}
+ ABAS.forEach(t=>$('#t-'+t).hidden=S.tab!==t);rEdicao();rConta();rLista();rPessoas();rSorteio();if(S.tab==='ranking')rRanking();else podKey='';if(S.tab==='fotos'){ouveMidias();rFotos()}gravaHash()}
 const ABAS=['brindes','pessoas','sorteio','ranking','fotos'];
 
 function rConta(){const c=S.cfg;[['#cPart','partidas'],['#cLin','linhasPor'],['#cSob','sobra']].forEach(([s,k])=>{if(document.activeElement!==$(s))$(s).value=c[k]});
@@ -584,7 +590,7 @@ $('#gForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#gSel').
 $('#shOk').addEventListener('click',fechaShow);
 $('#fCancel').addEventListener('click',fechaModal);$('#mX').addEventListener('click',fechaModal);
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!fEnv)fechaModal()});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#show').hidden){e.preventDefault();fechaShow();return}if(!$('#mGan').hidden){e.preventDefault();fechaGan();return}if(!$('#lbx').hidden){e.preventDefault();fechaLbx()}else if(!$('#mEd').hidden){e.preventDefault();$('#mEd').hidden=true}else if(!$('#modal').hidden){e.preventDefault();fechaModal()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#show').hidden){e.preventDefault();fechaShow();return}if(!$('#mGan').hidden){e.preventDefault();fechaGan();return}if(!$('#lbx').hidden){e.preventDefault();fechaLbx()}else if(!$('#mSh').hidden){e.preventDefault();fechaSh()}else if(!$('#mEd').hidden){e.preventDefault();$('#mEd').hidden=true}else if(!$('#modal').hidden){e.preventDefault();fechaModal()}});
 $('#form').addEventListener('submit',e=>{e.preventDefault();const nome=$('#fNome').value.trim();if(!nome||fEnv)return;
  const atual=S.editId&&byId[S.editId],antiga=atual&&okId(atual.foto)?atual.foto:'';const foto=fSub||(fRemover?'':antiga);
  const dados={nome:nome.slice(0,120),doador:atual?atual.doador||'':'',valor:Math.max(0,parseFloat($('#fValor').value)||0),tipo:document.querySelector('input[name=fTipo]:checked').value,foto};
@@ -622,7 +628,7 @@ function ouve(path,fn){let ant;return db.doc(P(path)).onSnapshot({includeMetadat
 function ouvePessoas(){if(conta&&db&&abriu&&!unsubPart)unsubPart=ouve('evento/participantes',x=>{S.pessoas=x&&Array.isArray(x.nomes)?ordena([...new Set(x.nomes.filter(n=>typeof n==='string').map(n=>n.trim().slice(0,80)).filter(Boolean))]):[];rPessoas();if(S.tab==='ranking')rRanking()});
  if(!conta&&unsubPart){unsubPart();unsubPart=null;S.pessoas=[];delete S.carregou['evento/participantes']}}
 function abreAno(ano){if(S.anim)return;subs.forEach(u=>u());subs=[];if(unsubPart)unsubPart();if(unsubMid)unsubMid();unsubPart=unsubMid=null;
- if(!$('#modal').hidden)fechaModal();$('#mGan').hidden=$('#mEd').hidden=true;fechaLbx();
+ if(!$('#modal').hidden)fechaModal();$('#mGan').hidden=$('#mEd').hidden=true;fechaLbx();fechaSh();
  Object.assign(S,{ano,brindes:[],cfg:{...CFG0},sorteio:SOR0(),pessoas:[],midias:null,midErro:false,azPub:null,geral:null,rkTodos:false,carregou:{},conf:null,verSug:false,filtro:'todos',busca:'',pBusca:''});S.selec.clear();$('#busca').value=$('#pBusca').value='';abriu=true;
  if(!db){S.midias=[];render();return}
  subs=[db.collection(P('brindes')).onSnapshot(s=>{pronto(s);S.brindes=s.docs.map(d=>{const x=d.data()||{};return{id:d.id,nome:String(x.nome||'Sem nome'),doador:String(x.doador||''),valor:+x.valor||0,tipo:x.tipo==='cheia'?'cheia':'linha',kit:okKit(x.kit)?x.kit:'',foto:okId(x.foto)?x.foto:'',criadoEm:+x.criadoEm||0,criadoNome:typeof x.criadoNome==='string'?x.criadoNome.slice(0,40):''}});render()},()=>ban('Não foi possível carregar os brindes. Confira as regras do Firestore (veja o guia).')),
@@ -660,7 +666,7 @@ const pl=(n,um,varios)=>`${n} ${n===1?um:varios}`;
 function calcula(fontes){const G=new Map(),Z=new Map();let sem=0,total=0;
  fontes.forEach(f=>{f.entregas.forEach(e=>{total++;const k=chave(e.ganhador||'');if(!k){sem++;return}if(!G.has(k))G.set(k,{nome:e.ganhador,n:0,cheia:0,anos:new Set(),ids:[]});const g=G.get(k);g.n++;if(e.tipo==='cheia')g.cheia++;g.anos.add(f.ano);g.ids.push(...(e.ids||[]))})});
  fontes.forEach(f=>{if(f.entregas.length)f.pessoas.forEach(n=>{const k=chave(n);if(!k||G.has(k))return;if(!Z.has(k))Z.set(k,{nome:n,anos:new Set()});Z.get(k).anos.add(f.ano)})});
- const g=[...G.values()].sort((a,b)=>b.n-a.n||b.cheia-a.cheia||a.nome.localeCompare(b.nome,'pt-BR'));g.forEach((x,i)=>{const p=g[i-1];x.pos=p&&p.n===x.n&&p.cheia===x.cheia?p.pos:i+1});
+ const g=[...G.values()].sort((a,b)=>b.n-a.n||b.cheia-a.cheia||a.nome.localeCompare(b.nome,'pt-BR'));g.forEach((x,i)=>{const p=g[i-1];x.pos=!p?1:p.n===x.n&&p.cheia===x.cheia?p.pos:p.pos+1});
  return{g,z:[...Z.values()].sort((a,b)=>b.anos.size-a.anos.size||a.nome.localeCompare(b.nome,'pt-BR')),sem,total}}
 async function carregaGeral(){const abertoEm=S.ano;S.geral=null;try{const r=await Promise.all(anos().filter(a=>a!==S.ano).map(async ano=>{const[s,p]=await Promise.all([db.doc(base(ano)+'evento/sorteio').get(),db.doc(base(ano)+(conta?'evento/participantes':'evento/azaroes')).get()]);
   const so=s.exists&&s.data().entregas,no=p.exists&&p.data().nomes;return{ano,entregas:Array.isArray(so)?so.filter(Boolean):[],pessoas:Array.isArray(no)?no.filter(n=>typeof n==='string'):[]}}));if(S.ano===abertoEm)S.geral=r}catch(_){if(S.ano===abertoEm){S.rkTodos=false;aviso('Não deu para carregar os outros anos.')}}if(S.tab==='ranking')rRanking()}
@@ -671,13 +677,64 @@ function rRanking(){const varios=anos().length>1,aqui={ano:S.ano,entregas:S.sort
  if(!total){$('#ranking').innerHTML=h+`<p class="empty">O ranking aparece aqui assim que o primeiro brinde${td?'':` de ${S.ano}`} for sorteado.</p>`;return}
  const det=x=>[x.cheia&&pl(x.cheia,'cartela cheia','cartelas cheias'),x.n-x.cheia&&pl(x.n-x.cheia,'linha','linhas'),td&&[...x.anos].sort().join(', ')].filter(Boolean).join(' · ');
  const premios=x=>td?'':x.ids.map(i=>byId[i]&&byId[i].nome).filter(Boolean).join(', ');
+ const pod=g.length?dadosPodio(td?'Todos os anos':String(S.ano),g,z):null;
+ if(pod)h+=`<canvas id="podio" width="1080" height="1350" role="img" aria-label="${esc('Pódio: '+pod.degraus.map((d,i)=>`${i+1}º ${d.nomes.join(', ')}`).join('; '))}"></canvas><div class="btns podbt"><button class="pri" data-act="shgif">Compartilhar animação</button><button class="ghost" data-act="shpng">Compartilhar imagem</button><button class="ghost" data-act="replay">Repetir</button></div>`;
  h+=`<div class="rkcols"><div class="card"><h2>Ganhadores</h2><p class="hint" style="margin:0">Por número de prêmios. No empate, vale quem fez mais cartelas cheias.</p>${g.length?`<ol class="rk" style="list-style:none;margin:8px 0 0;padding:0">${g.map(x=>`<li><span class="pos p${x.pos}">${x.pos}º</span><div><b>${esc(x.nome)}</b><small>${esc(det(x))}</small>${premios(x)?`<small>${esc(premios(x))}</small>`:''}</div><div class="qt">${x.n}<small>${x.n===1?'prêmio':'prêmios'}</small></div></li>`).join('')}</ol>`:'<p class="empty">Nenhum ganhador anotado ainda.</p>'}
  ${sem?`<p class="nota">${sem===1?'1 prêmio está':sem+' prêmios estão'} sem o nome do ganhador e não ${sem===1?'conta':'contam'} no ranking.${conta?' Anote os nomes na aba Sorteio.':''}</p>`:''}</div>
  <div class="card"><h2>Azarões</h2><p class="hint" style="margin:0">${td?'Participaram e nunca levaram nada.':'Participaram e não levaram nada neste ano.'}</p>${z.length?`<ul class="az" style="margin-top:8px">${z.map(x=>`<li><b>${esc(x.nome)}</b>${td?` <small>${pl(x.anos.size,'ano','anos')} sem ganhar</small>`:''}</li>`).join('')}</ul>`:`<p class="empty">${conta?(aqui.pessoas.length||td?'Todo mundo ganhou alguma coisa!':'Cadastre os participantes para descobrir os azarões.'):S.azPub||td?'Nenhum azarão por aqui.':'A lista ainda não foi publicada.'}</p>`}
  ${conta&&!td?pubAz(z):''}</div></div>`;
- $('#ranking').innerHTML=h}
+ $('#ranking').innerHTML=h;if(pod)tocaPodio(pod)}
 function pubAz(z){const l=z.map(x=>x.nome),igual=S.azPub&&JSON.stringify(ordena(S.azPub))===JSON.stringify(ordena(l));
  return `<p class="nota">${S.azPub?(igual?'Todos que têm o link veem esta lista.':'A lista mudou desde que você a publicou.'):'Só quem pode editar vê esta lista, porque os nomes dos participantes são reservados.'}</p><div class="btns">${igual||(!S.azPub&&!l.length)?'':`<button class="sm pri" data-act="pubaz">${S.azPub?'Atualizar lista pública':'Mostrar para todos'}</button>`}${S.azPub?'<button class="sm ghost" data-act="ocultaz">Ocultar dos visitantes</button>':''}</div>`}
+
+/* ===== pódio: o mesmo desenho serve para a tela, a imagem e o GIF ===== */
+const FIM=5.2;let podKey='',podT0=0,podRaf=0,podAtual=null;
+/* cada degrau é uma colocação: quem empatou divide o degrau; quem não couber vai para a lista de baixo */
+function dadosPodio(rotulo,g,z){const degraus=[],outros=[];g.forEach(x=>{const d=degraus[x.pos-1]||(x.pos<=3?degraus[x.pos-1]={nomes:[],mais:0,n:x.n,cheia:x.cheia}:null);if(d&&d.nomes.length<3)d.nomes.push(x.nome);else{if(d)d.mais++;outros.push(x.nome)}});
+ return{rotulo,degraus,outros,az:z.map(x=>x.nome)}}
+const CONF=Array.from({length:70},(_,i)=>{const a=(i*0.6180339)%1,b=(i*0.7548777)%1,c=(i*0.5698403)%1;return{x:a*1080,v:150+b*330,d:c*1000,f:c*6.28,w:12+c*12,h:8+a*8,c:['#c41e2e','#e8b33a','#ffffff','#2fa36b','#ffd77a'][i%5]}});
+function desenhaPodio(x,D,t){const W=1080,H=1350,F="Rubik,system-ui,sans-serif",ease=(a,d)=>{const k=Math.max(0,Math.min(1,(t-a)/d));return 1-Math.pow(1-k,3)},pop=(a,d)=>{const k=Math.max(0,Math.min(1,(t-a)/d));return k===0?0:1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2)};
+ const cabe=(txt,max,tam,min,peso)=>{let f=tam;x.font=`${peso} ${f}px ${F}`;while(f>min&&x.measureText(txt).width>max){f-=2;x.font=`${peso} ${f}px ${F}`}if(x.measureText(txt).width<=max)return txt;let c=[...txt];while(c.length>1&&x.measureText(c.join('')+'…').width>max)c.pop();return c.join('').trim()+'…'};
+ x.globalAlpha=1;x.fillStyle='#0c4a31';x.fillRect(0,0,W,H);x.fillStyle='#3b7a5c';for(let i=0;i<90;i++){x.beginPath();x.arc((i*0.6180339%1)*W,(i*0.7548777%1)*H,2+i%3,0,7);x.fill()}
+ x.save();x.beginPath();x.rect(0,0,W,24);x.clip();x.fillStyle='#fff';x.fillRect(0,0,W,24);x.fillStyle='#c41e2e';for(let i=-1;i<W/56+1;i++){x.beginPath();x.moveTo(i*56,24);x.lineTo(i*56+24,0);x.lineTo(i*56+52,0);x.lineTo(i*56+28,24);x.fill()}x.restore();
+ x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#ffd77a';x.font="700 88px 'Mountains of Christmas',Rubik,serif";x.fillText('Bingo de Natal',W/2,122);x.fillStyle='#fff';x.font=`700 38px ${F}`;x.fillText(D.rotulo,W/2,176);
+ if(t>3)CONF.forEach(p=>{const k=t-3,y=-40-p.d+k*p.v*2.4;if(y<-30||y>800)return;x.save();x.globalAlpha=Math.max(0,Math.min(1,(FIM-.2-t)/.7));x.translate(p.x+Math.sin(k*2+p.f)*24,y);x.rotate(p.f+k*3);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
+ const base=800,E=[{x:540,h:310,a:2.2,c:'#e8b33a',b:'#f8d573',k:'#2a1d00'},{x:220,h:230,a:1.3,c:'#b4c0c5',b:'#dfe6e9',k:'#1c2529'},{x:860,h:170,a:.4,c:'#c98850',b:'#e8b182',k:'#2a1400'}];
+ D.degraus.forEach((d,i)=>{const e=E[i],h=e.h*ease(e.a,.7),y=base-h;if(h<1)return;x.fillStyle=e.c;x.fillRect(e.x-155,y,310,h);x.fillStyle=e.b;x.fillRect(e.x-155,y,310,Math.min(12,h));
+  x.save();x.beginPath();x.rect(e.x-155,y,310,h);x.clip();x.fillStyle=e.k;x.font=`800 84px ${F}`;x.fillText(`${i+1}º`,e.x,y+98);const pr=pl(d.n,'prêmio','prêmios');x.font=`700 32px ${F}`;x.fillText(pr,e.x,y+144);if(d.cheia&&i<2){x.font=`500 25px ${F}`;x.fillText(pl(d.cheia,'cartela cheia','cartelas cheias'),e.x,y+184)}x.restore();
+  const s=pop(e.a+.55,.45);if(s<=0)return;const ls=d.nomes.concat(d.mais?[`e mais ${d.mais}`]:[]);x.save();x.translate(e.x,y-20);x.scale(s,s);x.fillStyle='#fff';
+  ls.slice().reverse().forEach((n,j)=>{const extra=d.mais&&j===0,tx=cabe(n,304,extra?26:i?38:44,24,extra?500:800);x.fillText(tx,0,-j*46)});if(i===0){x.font=`72px ${F}`;x.fillText('🏆',0,-ls.length*46-8)}x.restore()});
+ x.fillStyle='#fff';x.fillRect(45,base,W-90,8);
+ /* listas de baixo */
+ const bloco=(tit,ns,y,alt,cor)=>{x.fillStyle=cor;x.font=`800 38px ${F}`;x.fillText(tit,W/2,y+38);const quebra=(l)=>{const o=[];let a='';l.forEach((n,i)=>{const p=n+(i<l.length-1?' · ':'');if(a&&x.measureText(a+p).width>W-130){o.push(a);a=p}else a+=p});if(a)o.push(a);return o};
+  let f=34,l;for(;;f-=2){x.font=`500 ${f}px ${F}`;l=quebra(ns);if(l.length*f*1.32<=alt-56||f<=20)break}
+  let n=ns.length;while(l.length*f*1.32>alt-56&&n>1){n--;l=quebra([...ns.slice(0,n),`e mais ${ns.length-n}`])}
+  x.fillStyle='#fff';l.forEach((v,i)=>x.fillText(v.replace(/ · $/,''),W/2,y+56+f+i*f*1.32,W-80))};
+ const bs=[D.outros.length&&['Também ganharam',D.outros,'#ffd77a'],D.az.length&&['🦓 Azarões',D.az,'#ffb3b8']].filter(Boolean),letr=b=>b[1].join(' · ').length,tot=bs.reduce((a,b)=>a+letr(b),0),livre=H-base-60-bs.length*115;let yb=base+34; /* a lista maior fica com mais espaço */
+ bs.forEach((b,i)=>{x.globalAlpha=ease(3.4+i*.5,.5);const alt=115+livre*letr(b)/tot;bloco(b[0],b[1],yb,alt-14,b[2]);yb+=alt});x.globalAlpha=1}
+const letras=()=>Promise.race([Promise.all(["700 88px 'Mountains of Christmas'","500 34px Rubik","700 34px Rubik","800 34px Rubik"].map(f=>document.fonts.load(f,'Bingoção'))),dorme(2500)]).catch(()=>{});
+function tocaPodio(D){podAtual=D;const k=JSON.stringify(D),cv=$('#podio'),x=cv.getContext('2d');if(k!==podKey){podKey=k;podT0=0}cancelAnimationFrame(podRaf);
+ const q=agora=>{if(!cv.isConnected)return;if(!podT0)podT0=agora;const t=calmo()?FIM:Math.min(FIM,(agora-podT0)/1000);desenhaPodio(x,D,t);if(t<FIM)podRaf=requestAnimationFrame(q)};
+ letras().then(()=>{if(cv.isConnected&&podKey===k){cancelAnimationFrame(podRaf);podRaf=requestAnimationFrame(q)}})}
+let shTok=0,shArq=null,shUrl='',shGif=false,shD=null;
+function limpaSh(){shTok++;shArq=null;if(shUrl)URL.revokeObjectURL(shUrl);shUrl='';$('#shPrev').removeAttribute('src')}
+function fechaSh(){limpaSh();$('#mSh').hidden=true}
+function abreSh(gif){if(!podAtual)return;shGif=gif;shD=podAtual;$('#cTit').textContent=gif?'Compartilhar animação':'Compartilhar imagem';$('#shAz').checked=true;$('#shAzL').hidden=!shD.az.length;$('#mSh').hidden=false;geraSh()}
+const podeEnviar=()=>{try{return!!(shArq&&navigator.canShare&&navigator.canShare({files:[shArq]}))}catch(_){return false}};
+async function geraSh(){limpaSh();const tok=shTok,D={...shD,az:$('#shAz').checked?shD.az:[]},bts=['baixash','enviash'].map(a=>$(`[data-act=${a}]`)),info=$('#shInfo');bts.forEach(b=>b.disabled=true);bts[1].hidden=false;info.textContent='Preparando…';
+ try{await letras();const c=document.createElement('canvas'),esc2=shGif?2/3:1;c.width=1080*esc2;c.height=1350*esc2;const x=c.getContext('2d',{willReadFrequently:shGif});x.scale(esc2,esc2);let blob;
+  if(!shGif){desenhaPodio(x,D,FIM);blob=await new Promise(ok=>c.toBlob(ok,'image/png'))}
+  else{const{GIFEncoder,quantize,applyPalette}=await import('./gifenc.esm.js'),px=t=>{desenhaPodio(x,D,t);return x.getImageData(0,0,c.width,c.height).data};
+   const a=px(FIM).slice(),b=px(3.9),amostra=new Uint8Array(a.length*2);amostra.set(a);amostra.set(b,a.length);const pal=quantize(amostra,128),g=GIFEncoder(),passo=.08,n=Math.round(FIM/passo);
+   for(let i=0;i<=n;i++){g.writeFrame(applyPalette(px(i*passo),pal),c.width,c.height,{palette:i?undefined:pal,delay:i===n?4000:80,repeat:0});if(i%3===0){info.textContent=`Montando a animação… ${Math.round(i/n*100)}%`;await dorme(0);if(tok!==shTok)return}}
+   g.finish();blob=new Blob([g.bytes()],{type:'image/gif'})}
+  if(tok!==shTok)return;if(!blob)throw 0;
+  shArq=new File([blob],`podio-bingo-${D.rotulo.toLowerCase().replace(/\s+/g,'-')}.${shGif?'gif':'png'}`,{type:blob.type});shUrl=URL.createObjectURL(blob);$('#shPrev').src=shUrl;const env=podeEnviar();bts[0].disabled=false;bts[1].disabled=!env;bts[1].hidden=!env;
+  info.textContent=env?'Pronto! Toque em Compartilhar e escolha o WhatsApp.':'Pronto! Baixe o arquivo e anexe na conversa do WhatsApp.'
+ }catch(_){if(tok===shTok)info.textContent='Não consegui montar o arquivo. Confira a internet e tente de novo.'}}
+function baixaSh(){if(!shUrl)return;const a=document.createElement('a');a.href=shUrl;a.download=shArq.name;document.body.appendChild(a);a.click();a.remove()}
+function enviaSh(){if(podeEnviar())navigator.share({files:[shArq]}).catch(e=>{if(e&&e.name!=='AbortError')aviso('Não deu para compartilhar por aqui. Use o botão Baixar.')})}
+$('#shAz').addEventListener('change',geraSh);$('#mSh').addEventListener('click',e=>{if(e.target.id==='mSh')fechaSh()});
 
 /* ===== fotos e vídeos do dia ===== */
 function lerVideo(t){t=String(t||'').trim();if(!/^[a-z]+:/i.test(t))t='https://'+t;try{const u=new URL(t),h=u.hostname.replace(/^(www|m)\./,'');if(u.protocol!=='https:'||!h.includes('.'))return null;let y='',m;
@@ -721,6 +778,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(act==='ano'){if(+b.dataset.a!==S.ano)abreAno(+b.dataset.a)}
  else if(act==='rk'){S.rkTodos=b.dataset.t==='1';if(S.rkTodos)if(db)carregaGeral();else S.geral=[];rRanking()}
  else if(act==='abremid')abreMid(+b.dataset.i)
+ else if(act==='replay'){podKey='';rRanking()}
+ else if(act==='shgif'||act==='shpng')abreSh(act==='shgif')
+ else if(act==='fechash')fechaSh()
+ else if(act==='baixash')baixaSh()
+ else if(act==='enviash')enviaSh()
  else if(act==='fechaed')$('#mEd').hidden=true
  else if(!conta)return;
  else if(act==='novoano')abreEd(true)
